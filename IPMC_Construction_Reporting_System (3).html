@@ -1,0 +1,2617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IPMC | Construction Site Reporting System</title>
+<style>
+:root{
+  --navy:#123B5D;
+  --navy-mid:#1a4a73;
+  --blue:#1976A3;
+  --blue-light:#2b8bb8;
+  --gold:#E0A526;
+  --gold-soft:#FBF1D6;
+  --pale:#E8F1F7;
+  --pale-2:#F7FAFC;
+  --line:#CBD5E1;
+  --line-soft:#E2E8F0;
+  --ink:#1F2937;
+  --muted:#64748B;
+  --green:#218739;
+  --green-bg:#E7F5EA;
+  --amber:#D97706;
+  --amber-bg:#FFF4E0;
+  --red:#C93737;
+  --red-bg:#FDECEC;
+  --bg:#F4F7FA;
+  --card:#FFFFFF;
+  --radius:12px;
+  --shadow:0 4px 16px rgba(18,59,93,.07);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+
+/* Header */
+header{background:linear-gradient(125deg,#0c2d48 0%,var(--navy) 55%,#17608a 100%);color:#fff;padding:18px max(18px,calc((100vw - 1260px)/2));border-bottom:4px solid var(--gold)}
+.headrow{display:flex;justify-content:space-between;gap:20px;align-items:center;flex-wrap:wrap}
+.brand-block{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.header-logo-box{background:#fff;border-radius:8px;padding:5px 10px;display:flex;align-items:center;justify-content:center;min-height:46px;max-height:58px;box-shadow:0 2px 6px rgba(0,0,0,.18)}
+.header-logo-box img{max-height:44px;max-width:140px;object-fit:contain;display:block}
+.brand{font-size:11px;letter-spacing:1.8px;color:var(--gold);font-weight:700;text-transform:uppercase}
+h1{font-size:22px;margin:3px 0 2px;letter-spacing:-.2px}
+header p{margin:0;color:#d6e4f2;font-size:13px}
+.header-badges{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:20px;background:var(--gold);color:var(--navy);font-size:11px;font-weight:700}
+.pill.live{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.25)}
+
+/* Main Wrapper & Toolbar */
+.wrap{max-width:1260px;margin:18px auto 40px;padding:0 16px}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;background:var(--card);padding:10px 12px;border-radius:var(--radius);border:1px solid var(--line);box-shadow:var(--shadow);align-items:center}
+.toolbar-group{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.toolbar-sep{width:1px;height:26px;background:var(--line);margin:0 4px}
+
+/* Buttons */
+button,.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid transparent;border-radius:8px;padding:8px 13px;font-size:13px;font-weight:600;cursor:pointer;background:var(--blue);color:#fff;transition:all .15s ease;font-family:inherit}
+button:hover{background:var(--navy);transform:translateY(-1px)}
+button:active{transform:translateY(0)}
+button:disabled{opacity:.45;cursor:not-allowed;transform:none}
+button.primary-green{background:var(--green)}
+button.primary-green:hover{background:#1a6b2d}
+button.gold{background:var(--gold);color:var(--navy)}
+button.gold:hover{background:#c88f17;color:#fff}
+button.secondary{background:var(--pale);color:var(--navy);border-color:#c3d8e6}
+button.secondary:hover{background:#d6e7f1;border-color:#9fc1d6}
+button.outline{background:#fff;color:#334155;border-color:#cbd5e1}
+button.outline:hover{background:#f8fafc;border-color:#94a3b8}
+button.amber{background:var(--amber-bg);color:var(--amber);border-color:#f5d08a}
+button.amber:hover{background:#fde9bf}
+button.danger{background:var(--red-bg);color:var(--red);border-color:#f3c2c2}
+button.danger:hover{background:#fbd9d9}
+button.small{padding:5px 9px;font-size:12px;border-radius:6px}
+button.xs{padding:3px 7px;font-size:11px;border-radius:5px}
+
+/* Dropdown menu for CSV exports */
+.dropdown{position:relative;display:inline-block}
+.dropdown-menu{position:absolute;top:calc(100% + 5px);left:0;min-width:240px;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 28px rgba(15,23,42,.14);padding:6px;z-index:50;display:none;flex-direction:column;gap:3px}
+.dropdown-menu.open{display:flex}
+.dropdown-item{width:100%;justify-content:flex-start;background:transparent;color:var(--ink);font-weight:500;padding:8px 10px;border-radius:7px;text-align:left}
+.dropdown-item:hover{background:var(--pale);color:var(--navy);transform:none}
+
+/* Layout & Sidebar */
+.layout{display:grid;grid-template-columns:255px minmax(0,1fr);gap:18px}
+.side{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:12px;height:max-content;position:sticky;top:14px;box-shadow:var(--shadow)}
+.side-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--muted);padding:4px 10px 8px}
+.nav{display:flex;align-items:center;justify-content:space-between;text-align:left;width:100%;margin:3px 0;background:transparent;color:#334155;padding:10px 11px;border-radius:8px;font-weight:600;border:none;border-left:4px solid transparent}
+.nav:hover{background:#f1f5f9;color:var(--navy);transform:none}
+.nav.active{background:var(--pale);color:var(--navy);border-left:4px solid var(--gold);font-weight:700}
+.nav.sub{padding:7px 11px 7px 26px;font-size:13px;font-weight:600}
+.nav-badge{font-size:11px;background:#e2e8f0;color:#334155;padding:1px 7px;border-radius:12px;font-weight:700}
+.nav.active .nav-badge{background:var(--navy);color:#fff}
+#navCustom{display:contents}
+.side-stats{margin-top:12px;padding:10px;background:var(--pale-2);border:1px solid var(--line-soft);border-radius:9px;font-size:12px}
+.side-stats div{display:flex;justify-content:space-between;margin:3px 0}
+.footer-note{font-size:11px;color:var(--muted);margin-top:12px;line-height:1.4;padding:0 4px}
+
+/* Panels & Forms */
+main{min-width:0}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px;margin-bottom:16px;box-shadow:var(--shadow);border-top:3px solid var(--navy)}
+.panel h2{color:var(--navy);font-size:18px;margin:0 0 4px;display:flex;align-items:center;gap:8px}
+.hint{color:var(--muted);margin:0 0 16px;font-size:12.5px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.grid.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.field{display:flex;flex-direction:column;gap:5px}
+.field.full{grid-column:1/-1}
+label{font-size:12px;font-weight:700;color:#334155}
+input,select,textarea{width:100%;border:1px solid #cbd5e1;border-radius:8px;padding:9px 11px;font:inherit;background:#fff;color:var(--ink);transition:border-color .15s,box-shadow .15s}
+textarea{min-height:74px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(25,118,163,.16)}
+.req{color:var(--red)}
+.chk{display:flex;align-items:center;gap:8px;font-weight:600;cursor:pointer}
+.chk input{width:auto}
+.empty-note{padding:18px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:10px;background:var(--pale-2);font-size:13px}
+
+/* Logo Upload Dropzones */
+.logo-uploader-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:18px;padding:14px;background:var(--pale-2);border:1px solid var(--line);border-radius:10px}
+.dropzone{border:2px dashed #9fb6ce;border-radius:10px;padding:14px;text-align:center;background:#fff;cursor:pointer;transition:all .15s ease;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:132px}
+.dropzone:hover,.dropzone.dragover{border-color:var(--blue);background:#f0f8fc}
+.dropzone img.logo-thumb{max-height:66px;max-width:190px;object-fit:contain;margin-bottom:8px;border-radius:4px}
+.dropzone-title{font-weight:700;font-size:13px;color:var(--navy)}
+.dropzone-sub{font-size:11.5px;color:var(--muted);margin-top:3px}
+.logo-actions{display:flex;gap:6px;margin-top:8px;justify-content:center}
+.logo-controls{grid-column:1/-1;display:flex;gap:14px;flex-wrap:wrap;align-items:center;padding-top:8px;border-top:1px solid var(--line-soft);font-size:12px}
+
+/* Subcards & Tables */
+.section-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:14px;flex-wrap:wrap}
+.subcard{border:1px solid #d5e0ec;border-radius:11px;padding:16px;margin:14px 0;background:#fcfdff}
+.subcard.nested{background:#fff;border-color:#e2e8f0;padding:13px;margin:10px 0}
+.subcard.ncr{border-left:5px solid var(--red)}
+.subcard.chal{border-left:5px solid var(--amber)}
+.subcard.is-hidden{opacity:.65;background:#f3f5f8}
+.subcard h3{font-size:15px;color:var(--navy);margin:0}
+.subcard h4{font-size:13.5px;color:var(--blue);margin:18px 0 4px;display:flex;align-items:center;justify-content:space-between}
+.subhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid #e6edf5;flex-wrap:wrap}
+.subhead-actions{display:flex;gap:6px;flex-wrap:wrap}
+.site-summary-strip{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.mini-tag{font-size:11px;padding:3px 8px;border-radius:6px;background:var(--pale);color:var(--navy);font-weight:600}
+.mini-tag.gold{background:var(--gold-soft);color:#7a5a07}
+.mini-tag.red{background:var(--red-bg);color:var(--red)}
+.mini-tag.green{background:var(--green-bg);color:var(--green)}
+
+.badge{display:inline-block;padding:2px 9px;border-radius:12px;font-size:11px;font-weight:700;margin-left:6px;vertical-align:middle}
+.badge.ok{background:var(--green-bg);color:var(--green)}
+.badge.warn{background:var(--amber-bg);color:var(--amber)}
+.badge.bad{background:var(--red-bg);color:var(--red)}
+.badge.neutral{background:#e2e8f0;color:#334155}
+
+.table-wrap{overflow-x:auto;margin:8px 0 10px;border:1px solid #cbd5e1;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:12.5px;margin:0}
+th{background:var(--navy);color:#fff;text-align:left;font-weight:600;padding:8px 9px;white-space:nowrap}
+td{border-top:1px solid #d8e1eb;border-right:1px solid #e2e8f0;padding:6px;vertical-align:top}
+td:last-child{border-right:none}
+td input,td select{min-width:76px;padding:6px 8px;font-size:12px;border-radius:6px}
+
+/* Stats & Progress Bar */
+.statgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:11px;margin-bottom:14px}
+.stat{background:var(--pale);border:1px solid #cfe0ec;border-radius:10px;padding:13px;border-bottom:3px solid var(--gold)}
+.stat strong{display:block;font-size:22px;color:var(--navy);line-height:1.2}
+.stat span{font-size:11.5px;color:var(--muted);font-weight:600}
+.progress{height:10px;background:#e2e8f0;border-radius:20px;overflow:hidden;margin:8px 0 4px}
+.progress i{display:block;height:100%;background:linear-gradient(90deg,var(--green),#35a853);width:0;transition:width .25s ease}
+
+/* Photo Register */
+.photo-drop{border:2px dashed #9fb6ce;border-radius:10px;padding:18px;text-align:center;background:var(--pale-2);cursor:pointer;transition:all .15s}
+.photo-drop:hover,.photo-drop.dragover{border-color:var(--blue);background:#eef7fb}
+.photo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:13px;margin-top:14px}
+.photo-card{border:1px solid var(--line);border-radius:10px;padding:10px;background:#fff;display:flex;flex-direction:column;gap:6px}
+.photo-preview-box{width:100%;height:145px;border-radius:7px;background:#f1f5f9;border:1px dashed #cbd5e1;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative;cursor:pointer}
+.photo-preview-box.dragover{border-color:var(--blue);background:#eef7fb}
+.photo-preview-box img{width:100%;height:100%;object-fit:cover}
+.photo-placeholder{text-align:center;padding:10px;color:var(--muted);font-size:12px}
+
+/* Image attachments (NCR / Challenges / Issues / Custom) */
+.att{margin:6px 0 4px}
+.att-drop{border:2px dashed #9fb6ce;border-radius:10px;padding:14px;text-align:center;background:var(--pale-2);cursor:pointer;transition:all .15s}
+.att-drop:hover,.att-drop.dragover{border-color:var(--blue);background:#eef7fb}
+.att-drop strong{color:var(--navy);font-size:13px}
+.att-btns{display:flex;gap:6px;justify-content:center;margin-top:8px;flex-wrap:wrap}
+.att-count{font-size:11.5px;color:var(--muted);margin-top:8px;font-weight:600}
+.att-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:11px;margin-top:10px}
+.att-card{border:1px solid var(--line);border-radius:10px;padding:9px;background:#fff;display:flex;flex-direction:column;gap:4px}
+.att-card label{font-size:11px;margin-top:3px}
+.att-card input{padding:6px 8px;font-size:12px}
+.att-actions{display:flex;gap:5px;margin-top:5px}
+.att-actions button{flex:1;padding:4px 6px;font-size:11px}
+
+/* Custom section builder */
+.cs-frow{display:grid;grid-template-columns:2fr 1.3fr 1.8fr auto auto;gap:8px;align-items:end;padding:10px;border:1px solid var(--line-soft);border-radius:8px;background:var(--pale-2);margin-bottom:8px}
+.cs-frow .field label{font-size:11px}
+.cs-frow-actions{display:flex;gap:4px}
+
+/* Digital Signature Pads */
+.sig-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:12px}
+.sig-card{border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--pale-2);display:flex;flex-direction:column;gap:8px}
+.sig-head{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.sig-head strong{font-size:12.5px;color:var(--navy)}
+.sig-canvas-wrap{background:#fff;border:1px solid #94a3b8;border-radius:8px;position:relative;height:125px;touch-action:none;overflow:hidden}
+.sig-canvas-wrap canvas{width:100%;height:100%;display:block;cursor:crosshair}
+.sig-guide{position:absolute;bottom:22px;left:14px;right:14px;border-bottom:1px dashed #cbd5e1;pointer-events:none;font-size:10px;color:#94a3b8;text-align:right}
+
+/* Report Preview (Print-ready) */
+#reportPreview{background:#fff;padding:26px;border:1px solid var(--line);border-radius:10px}
+.report-page{max-width:920px;margin:auto;color:#111827}
+.rep-header{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-bottom:12px;border-bottom:2.5px solid var(--navy);margin-bottom:14px}
+.rep-header.center{flex-direction:column;text-align:center}
+.rep-header.left{justify-content:flex-start}
+.rep-logo{max-width:170px;object-fit:contain}
+.rep-banner-strip{background:var(--navy);color:#fff;padding:6px 12px;font-size:11px;font-weight:700;letter-spacing:.8px;display:flex;justify-content:space-between;margin-bottom:12px;border-bottom:3px solid var(--gold)}
+.report-page h1{text-align:center;font-size:20px;color:var(--navy);margin:6px 0 4px;text-transform:uppercase}
+.report-page .proj-sub{text-align:center;font-weight:700;font-size:13px;color:#1e293b;margin:0 0 14px}
+.report-page h2{font-size:15px;color:var(--navy);border-bottom:2px solid var(--navy);border-left:6px solid var(--gold);padding:3px 0 4px 8px;margin:22px 0 10px;text-transform:uppercase}
+.report-page h3{font-size:13.5px;color:var(--navy);margin:14px 0 6px}
+.report-page h4{font-size:12px;color:#334155;margin:10px 0 4px}
+.report-page table{font-size:11px;margin:6px 0 12px;border:1px solid #94a3b8}
+.report-page th{background:var(--navy);color:#fff;padding:6px 7px;border:1px solid #94a3b8}
+.report-page td{padding:5px 7px;border:1px solid #94a3b8}
+.report-page .rep-kv th{background:var(--pale);color:var(--navy);width:17%;white-space:normal}
+.report-page .rep-kv td{width:33%}
+.report-page p{font-size:12px;margin:5px 0}
+.rep-entry{break-inside:avoid-page;margin-bottom:14px}
+.rep-photo-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:10px}
+.rep-photo-item{border:1px solid #cbd5e1;padding:8px;border-radius:6px;break-inside:avoid;text-align:center}
+.rep-photo-item img{width:100%;max-height:210px;object-fit:contain;border-radius:4px}
+.rep-sig-img{max-height:64px;max-width:190px;display:block;margin:4px auto;object-fit:contain}
+.rep-footer{margin-top:26px;padding-top:8px;border-top:1px solid #cbd5e1;text-align:center;color:#64748b;font-size:10px}
+.warn-banner{background:var(--amber-bg);border:1px solid #f5d08a;border-left:5px solid var(--amber);padding:10px 14px;border-radius:8px;margin-bottom:14px;font-size:12.5px;color:#7c4a03}
+.warn-banner ul{margin:6px 0 0 18px;padding:0}
+
+/* Modal & Toast */
+.modal-backdrop{position:fixed;inset:0;background:rgba(15,23,42,.52);display:none;align-items:center;justify-content:center;padding:16px;z-index:100}
+.modal-backdrop.open{display:flex}
+.modal-box{background:#fff;border-radius:12px;max-width:480px;width:100%;padding:20px;box-shadow:0 20px 45px rgba(15,23,42,.25);border-top:4px solid var(--gold)}
+.modal-box.wide{max-width:820px;max-height:92vh;overflow:auto}
+.modal-box h3{margin:0 0 8px;color:var(--navy);font-size:17px}
+.modal-box p{margin:0 0 14px;color:#334155;font-size:13px}
+.modal-checks{display:flex;flex-direction:column;gap:8px;margin-bottom:16px;background:var(--pale-2);padding:12px;border-radius:8px;border:1px solid var(--line-soft)}
+.modal-checks label{display:flex;align-items:center;gap:8px;font-weight:500;cursor:pointer}
+.modal-checks input[type=checkbox]{width:auto}
+.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:10px}
+
+.toast-wrap{position:fixed;bottom:18px;right:18px;display:flex;flex-direction:column;gap:8px;z-index:120;pointer-events:none}
+.toast{background:var(--navy);color:#fff;padding:10px 15px;border-radius:9px;font-size:13px;font-weight:600;box-shadow:0 8px 22px rgba(0,0,0,.22);border-left:4px solid var(--gold);animation:slideIn .2s ease}
+.toast.success{border-left-color:#4cc16a}
+.toast.warn{border-left-color:var(--amber)}
+@keyframes slideIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+.hidden{display:none!important}
+.muted{color:var(--muted)}
+
+@media(max-width:900px){
+  .layout{grid-template-columns:1fr}
+  .side{position:static;display:flex;overflow-x:auto;gap:6px;padding:8px}
+  .side-title,.side-stats,.footer-note{display:none}
+  .nav{white-space:nowrap;width:auto}
+  .nav.sub{padding-left:11px}
+  .grid,.grid.three,.grid.four,.logo-uploader-grid,.sig-grid{grid-template-columns:1fr}
+  .statgrid{grid-template-columns:repeat(2,1fr)}
+  .cs-frow{grid-template-columns:1fr}
+}
+@media print{
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body{background:#fff}
+  .no-print,header,.side,.toolbar,.toast-wrap,.modal-backdrop{display:none!important}
+  .wrap{max-width:none;margin:0;padding:0}
+  .layout{display:block}
+  .panel:not(#previewPanel){display:none!important}
+  #previewPanel{display:block!important;border:0;padding:0;box-shadow:none;margin:0}
+  #reportPreview{border:0;padding:0}
+  .report-page{max-width:none}
+  .report-page section{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="headrow">
+    <div class="brand-block">
+      <div id="headerCompanyLogoBox" class="header-logo-box hidden"><img id="headerCompanyLogoImg" alt="Company Logo"></div>
+      <div>
+        <div class="brand">IPMC | FIELD INSPECTION &amp; DAILY PROGRESS REPORT</div>
+        <h1>Construction Site Reporting System</h1>
+        <p>Multi-site daily inspection &middot; Pile logs &middot; NCRs &amp; challenges &middot; Equipment &middot; Progress &middot; Digital sign-off</p>
+      </div>
+      <div id="headerClientLogoBox" class="header-logo-box hidden"><img id="headerClientLogoImg" alt="Client Logo"></div>
+    </div>
+    <div class="header-badges">
+      <span class="pill live" id="draftStatusPill">AUTO-DRAFT READY</span>
+      <span class="pill">LOCAL WORKSPACE</span>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <!-- Main Action Toolbar -->
+  <div class="toolbar no-print">
+    <div class="toolbar-group">
+      <button class="primary-green" id="btnPreview">Generate Report Preview</button>
+      <button class="secondary" id="btnPrint">Print / Save PDF</button>
+    </div>
+    <div class="toolbar-sep"></div>
+    <div class="toolbar-group">
+      <button class="secondary" id="btnSaveDraft">Save Draft</button>
+      <button class="secondary" id="btnExportJSON">Export JSON</button>
+      <button class="outline" id="btnImportJSON">Import Full JSON</button>
+      <button class="amber" id="btnCarryForward" title="Load yesterday's JSON keeping project info, cage specs &amp; baseline resources while resetting daily pile logs, delays &amp; photos">Carry Forward Previous JSON</button>
+    </div>
+    <div class="toolbar-sep"></div>
+    <div class="toolbar-group">
+      <button class="gold" id="btnAddCustomTop">+ Add Custom Section</button>
+      <div class="dropdown" id="csvDropdown">
+        <button class="outline" id="btnCsvMenu">Export CSV Logs &#9662;</button>
+        <div class="dropdown-menu" id="csvMenu">
+          <button class="dropdown-item" data-csv="piles">Individual Pile Log (.csv)</button>
+          <button class="dropdown-item" data-csv="equipment">Equipment Deployment (.csv)</button>
+          <button class="dropdown-item" data-csv="personnel">Personnel Deployment (.csv)</button>
+          <button class="dropdown-item" data-csv="issues">Site Delays &amp; Issues (.csv)</button>
+          <button class="dropdown-item" data-csv="ncr">Non-Conformance Reports (.csv)</button>
+          <button class="dropdown-item" data-csv="challenges">Challenges &amp; Constraints (.csv)</button>
+          <button class="dropdown-item" data-csv="progress">Progress Tracking Summary (.csv)</button>
+          <button class="dropdown-item" data-csv="all">All Logs Combined (.csv)</button>
+        </div>
+      </div>
+      <button class="danger" id="btnReset">Clear Form</button>
+    </div>
+    <input id="importFile" type="file" accept=".json,application/json" class="hidden">
+    <input id="carryForwardFile" type="file" accept=".json,application/json" class="hidden">
+  </div>
+
+  <div class="layout">
+    <!-- Left Navigation Sidebar -->
+    <aside class="side no-print">
+      <div class="side-title">Report Sections</div>
+      <button class="nav active" data-target="project"><span>01 &middot; Project &amp; Branding</span></button>
+      <button class="nav" data-target="sites"><span>02 &middot; Site Inspections</span><span class="nav-badge" id="navSiteCount">0</span></button>
+      <button class="nav" data-target="progress"><span>03 &middot; Progress Tracking</span><span class="nav-badge" id="navProgCount">0</span></button>
+      <button class="nav" data-target="hse"><span>04 &middot; HSE Summary</span></button>
+      <button class="nav" data-target="ncr"><span>05 &middot; NCR</span><span class="nav-badge" id="navNcrCount">0</span></button>
+      <button class="nav" data-target="challenges"><span>06 &middot; Challenges</span><span class="nav-badge" id="navChalCount">0</span></button>
+      <button class="nav" data-target="csManage"><span>07 &middot; Custom Sections</span><span class="nav-badge" id="navCsCount">0</span></button>
+      <div id="navCustom"></div>
+      <button class="nav" data-target="photos"><span>08 &middot; Photo Register</span><span class="nav-badge" id="navPhotoCount">0</span></button>
+      <button class="nav" data-target="signoff"><span>09 &middot; Digital Sign-Off</span></button>
+      <button class="nav" data-target="previewPanel"><span>10 &middot; Review &amp; Export</span></button>
+      <button class="gold small" id="btnAddCustomNav" style="width:100%;margin-top:8px">+ Add Custom Section</button>
+
+      <div class="side-stats">
+        <div><span class="muted">Work-fronts:</span><strong id="statSites">0</strong></div>
+        <div><span class="muted">Logged piles:</span><strong id="statPiles">0</strong></div>
+        <div><span class="muted">Open NCRs:</span><strong id="statNcr">0</strong></div>
+        <div><span class="muted">Overall progress:</span><strong id="statOverallPct">0%</strong></div>
+      </div>
+      <div class="footer-note">
+        Use <strong>Carry Forward Previous JSON</strong> at the start of a new shift to keep project details, cage schedules, open NCRs and baseline fleet/crew while clearing daily logs.
+      </div>
+    </aside>
+
+    <!-- Main Form Panels -->
+    <main>
+      <!-- 01. PROJECT & BRANDING -->
+      <section class="panel" id="project">
+        <h2>1. Project, Branding &amp; Report Information</h2>
+        <p class="hint">Upload Company and Client logos just like site photographs, and edit standard project details below.</p>
+
+        <div class="logo-uploader-grid">
+          <div>
+            <label style="display:block;margin-bottom:6px">Company / Consultant Logo (Left Header)</label>
+            <div class="dropzone" id="companyLogoZone">
+              <div id="companyLogoPreview"></div>
+              <input type="file" id="companyLogoInput" accept="image/*" class="hidden">
+            </div>
+          </div>
+          <div>
+            <label style="display:block;margin-bottom:6px">Client Logo (Right Header - Optional)</label>
+            <div class="dropzone" id="clientLogoZone">
+              <div id="clientLogoPreview"></div>
+              <input type="file" id="clientLogoInput" accept="image/*" class="hidden">
+            </div>
+          </div>
+          <div class="logo-controls">
+            <label style="display:flex;align-items:center;gap:8px">
+              Report Logo Height:
+              <input type="range" id="logoHeight" min="36" max="110" value="58" style="width:120px;padding:0">
+              <span id="logoHeightVal" style="font-weight:700;color:var(--navy)">58px</span>
+            </label>
+            <label style="display:flex;align-items:center;gap:8px">
+              Header Alignment:
+              <select id="logoAlign" style="width:auto;padding:5px 9px">
+                <option value="split">Dual Split (Company Left / Client Right)</option>
+                <option value="left">Left Aligned</option>
+                <option value="center">Centered Stack</option>
+              </select>
+            </label>
+          </div>
+        </div>
+
+        <div class="grid">
+          <div class="field full"><label for="projectName">Project</label><input id="projectName" value="DANGOTE FERTILIZER LIMITED, CONSTRUCTION OF TRAIN 3 - 6 PROJECT"></div>
+          <div class="field"><label for="client">Client</label><input id="client" value="DANGOTE FERTILIZER LIMITED"></div>
+          <div class="field"><label for="consultant">Consultant</label><input id="consultant" value="Independent Project Monitoring Company"></div>
+          <div class="field"><label for="contractor">Contractor(s)</label><input id="contractor" value="ONSHORE / TECON"></div>
+          <div class="field"><label for="docType">Document type</label><input id="docType" value="FIELD INSPECTION DAILY REPORT"></div>
+          <div class="field"><label for="workOrder">Work order / RA</label><input id="workOrder" placeholder="Enter work order / RA reference"></div>
+          <div class="field"><label for="reportDate">Inspection date</label><input id="reportDate" type="date" value="2026-12-08"></div>
+          <div class="field"><label for="reportTime">Report time</label><input id="reportTime" type="time" value="10:30"></div>
+          <div class="field"><label for="zoneOverall">Inspection zone(s)</label><input id="zoneOverall" value="Train 3, Train 4, Train 5 and Train 6"></div>
+          <div class="field"><label for="department">Inspection department</label>
+            <select id="department">
+              <option selected>Civil</option>
+              <option>Mechanical</option>
+              <option>Electrical</option>
+              <option>Instrumentation</option>
+              <option>Others</option>
+            </select>
+          </div>
+          <div class="field"><label for="attachments">Attachments reference</label><input id="attachments" value="ONSHORE PILE LOG / TECON PILE LOG"></div>
+          <div class="field"><label for="engineer">Reporting engineer</label><input id="engineer" value="STEPHEN ADEBISI"></div>
+          <div class="field"><label for="designation">Designation</label><input id="designation" value="Associate Civil Consultant"></div>
+          <div class="field full"><label for="workDescription">Description of works</label><textarea id="workDescription">Activities Ongoing on Site – Civil construction / Piling works (Contract for site Civil Construction and / or Mechanical Installation Works)</textarea></div>
+        </div>
+      </section>
+
+      <!-- 02. SITE INSPECTIONS -->
+      <section class="panel hidden" id="sites">
+        <div class="section-head">
+          <div>
+            <h2>2. Contractor Work-Front Inspection Details</h2>
+            <p class="hint">Create, duplicate, or reorder inspected areas. Each site maintains independent cage details, equipment, crew, pile logs, and issues (issues can carry image attachments).</p>
+          </div>
+          <button class="no-print" id="btnAddSite">+ Add Work-Front Site</button>
+        </div>
+        <div id="siteList"></div>
+      </section>
+
+      <!-- 03. PROGRESS TRACKING -->
+      <section class="panel hidden" id="progress">
+        <div class="section-head">
+          <div>
+            <h2>3. Project Progress Tracking</h2>
+            <p class="hint">Enter planned, daily, and cumulative quantities for each work package. Percentages and remaining quantities calculate automatically.</p>
+          </div>
+          <button class="no-print" id="btnAddProgress">+ Add Work Package</button>
+        </div>
+        <div class="statgrid">
+          <div class="stat"><strong id="sumPlanned">0</strong><span>Total Planned</span></div>
+          <div class="stat"><strong id="sumDone">0</strong><span>Cumulative Completed</span></div>
+          <div class="stat"><strong id="sumRemain">0</strong><span>Remaining</span></div>
+          <div class="stat"><strong id="sumPercent">0%</strong><span>Overall Progress</span></div>
+        </div>
+        <div id="progressRows"></div>
+      </section>
+
+      <!-- 04. HSE SUMMARY -->
+      <section class="panel hidden" id="hse">
+        <h2>4. HSE Summary</h2>
+        <p class="hint">Record verified Health, Safety &amp; Environment observations for the reporting period.</p>
+        <div class="grid">
+          <div class="field">
+            <label for="hseStatus">Incident status</label>
+            <select id="hseStatus">
+              <option selected>No incident reported</option>
+              <option>Incident reported</option>
+              <option>Near miss reported</option>
+              <option>Not confirmed / not provided</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="hseCount">Number of incidents (if known)</label>
+            <input id="hseCount" type="number" min="0" value="0">
+          </div>
+          <div class="field full">
+            <label for="hseDetails">HSE observations / details</label>
+            <textarea id="hseDetails">No incident was reported during the reporting period, as recorded in the source report. PPE compliance and work-front housekeeping monitored across active piling zones.</textarea>
+          </div>
+        </div>
+      </section>
+
+      <!-- 05. NCR -->
+      <section class="panel hidden" id="ncr">
+        <div class="section-head">
+          <div>
+            <h2>5. Non-Conformance Reports (NCR)</h2>
+            <p class="hint">Record each NCR with its responsible party, corrective action, closure target and supporting images (PNG, JPEG or WebP; camera supported on mobile).</p>
+          </div>
+          <button class="no-print" id="btnAddNcr">+ Add NCR</button>
+        </div>
+        <div class="site-summary-strip" id="ncrSummary"></div>
+        <div id="ncrList"></div>
+      </section>
+
+      <!-- 06. CHALLENGES -->
+      <section class="panel hidden" id="challenges">
+        <div class="section-head">
+          <div>
+            <h2>6. Challenges and Constraints</h2>
+            <p class="hint">Log site challenges, their impact, who is responsible, the action required and supporting images.</p>
+          </div>
+          <button class="no-print" id="btnAddChallenge">+ Add Challenge</button>
+        </div>
+        <div class="site-summary-strip" id="chalSummary"></div>
+        <div id="challengeList"></div>
+      </section>
+
+      <!-- 07. CUSTOM SECTIONS (manage) -->
+      <section class="panel hidden" id="csManage">
+        <div class="section-head">
+          <div>
+            <h2>7. Custom Sections</h2>
+            <p class="hint">Create reusable sections with your own fields. Edit, duplicate, reorder, hide or delete them here. Sections marked <b>Save for future reports</b> stay in this browser after you close it.</p>
+          </div>
+          <button class="gold no-print" id="btnAddCustomManage">+ Add Custom Section</button>
+        </div>
+        <div id="csManageList"></div>
+      </section>
+
+      <!-- Custom section pages (generated) -->
+      <div id="customPages" style="display:contents"></div>
+
+      <!-- 08. PHOTO REGISTER -->
+      <section class="panel hidden" id="photos">
+        <h2>8. Supporting Site Photographs</h2>
+        <p class="hint">Drag and drop multiple photos below or click any existing photo slot to attach/replace an image. Images are automatically compressed for reliable saving.</p>
+        <div class="photo-drop" id="photoDropZone">
+          <strong>Click to Select Site Photographs or Drag &amp; Drop Here</strong>
+          <div class="dropzone-sub">Supports JPG, PNG, WEBP &middot; Multiple selection enabled</div>
+          <input id="photoFiles" type="file" accept="image/*" multiple class="hidden">
+        </div>
+        <div id="photoList" class="photo-grid"></div>
+      </section>
+
+      <!-- 09. DIGITAL SIGN-OFF -->
+      <section class="panel hidden" id="signoff">
+        <h2>9. Digital Report Sign-Off &amp; Signatures</h2>
+        <p class="hint">Draw signatures directly using mouse, stylus, or touch screen. Signatures embed automatically into the generated report and PDF.</p>
+        <div class="sig-grid" id="sigGrid"></div>
+      </section>
+
+      <!-- 10. REPORT PREVIEW -->
+      <section class="panel hidden" id="previewPanel">
+        <div class="section-head no-print">
+          <div>
+            <h2>10. Report Preview &amp; Print</h2>
+            <p class="hint">Review the formatted daily inspection report before printing or saving as PDF.</p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="secondary" id="btnRefreshPreview">Refresh Preview</button>
+            <button class="primary-green" id="btnPrintFromPreview">Print / Save PDF</button>
+          </div>
+        </div>
+        <div id="reportPreview"></div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<!-- Carry Forward Modal -->
+<div class="modal-backdrop" id="carryModal">
+  <div class="modal-box">
+    <h3>Carry Forward From Previous Report</h3>
+    <p>Loaded JSON from <strong id="cfSourceDate">—</strong>. Choose what to carry forward into today's new report:</p>
+    <div class="modal-checks">
+      <label><input type="checkbox" id="cfProject" checked> Project metadata, zones &amp; uploaded Company/Client logos</label>
+      <label><input type="checkbox" id="cfSites" checked> Work-front sites, reinforcement cage specs &amp; baseline equipment/crew</label>
+      <label><input type="checkbox" id="cfProgress" checked> Progress work packages (moves previous cumulative into baseline, clears daily)</label>
+      <label><input type="checkbox" id="cfOpen" checked> Open NCRs &amp; unresolved Challenges (closed/resolved items are dropped)</label>
+      <label><input type="checkbox" id="cfCustom" checked> Custom sections &amp; field definitions</label>
+      <label><input type="checkbox" id="cfClearDaily" checked> Clear yesterday's pile logs, delays, photos, signatures, attachment images &amp; custom entries</label>
+    </div>
+    <div class="field" style="margin-bottom:14px">
+      <label for="cfNewDate">New Report Date</label>
+      <input type="date" id="cfNewDate">
+    </div>
+    <div class="modal-actions">
+      <button class="outline" id="btnCancelCarry">Cancel</button>
+      <button class="primary-green" id="btnApplyCarry">Apply Carry Forward</button>
+    </div>
+  </div>
+</div>
+
+<!-- Custom Section Builder Modal -->
+<div class="modal-backdrop" id="csModal">
+  <div class="modal-box wide">
+    <h3 id="csModalTitle">Add Custom Section</h3>
+    <p>Define the section, its fields and how it behaves in the report.</p>
+    <div class="grid">
+      <div class="field"><label for="csName">Section name</label><input id="csName" placeholder="e.g. Concrete Cube Tests"></div>
+      <div class="field"><label for="csPos">Display order (position)</label><input id="csPos" type="number" min="1" value="1"></div>
+    </div>
+    <div class="modal-checks" style="margin-top:12px">
+      <label><input type="checkbox" id="csRepeat"> Repeatable entries (the user can add many entries)</label>
+      <label><input type="checkbox" id="csRequired"> Section is required (must contain data before the report is final)</label>
+      <label><input type="checkbox" id="csAppear" checked> Show this section in the report preview &amp; PDF</label>
+      <label><input type="checkbox" id="csSave"> Save for future reports (kept in this browser after closing)</label>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin:6px 0 8px">
+      <strong style="color:var(--navy);font-size:14px">Fields</strong>
+      <button type="button" class="secondary xs" id="btnCsAddField">+ Add Field</button>
+    </div>
+    <div id="csFieldList"></div>
+    <div class="modal-actions">
+      <button class="outline" id="btnCsCancel">Cancel</button>
+      <button class="primary-green" id="btnCsSave">Save Section</button>
+    </div>
+  </div>
+</div>
+
+<!-- Confirmation Modal -->
+<div class="modal-backdrop" id="confirmModal">
+  <div class="modal-box">
+    <h3 id="confirmTitle">Confirm Action</h3>
+    <p id="confirmMessage">Are you sure?</p>
+    <div class="modal-actions">
+      <button class="outline" id="btnConfirmCancel">Cancel</button>
+      <button class="danger" id="btnConfirmOk">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-wrap" id="toastWrap"></div>
+
+<script>
+(function(){
+  const STORAGE_KEY = 'ipmc_reporting_v3_draft';
+  const TEMPLATE_KEY = 'ipmc_custom_section_templates_v1';
+  const $=id=>document.getElementById(id);
+  const uid=()=>'id_'+Math.random().toString(36).slice(2,9)+Date.now().toString(36);
+  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const escbr=v=>esc(v).replace(/\r?\n/g,'<br>');
+  const val=id=>$(id)?.value??'';
+  const clone=o=>JSON.parse(JSON.stringify(o));
+  const todayVal=()=>val('reportDate')||new Date().toISOString().slice(0,10);
+  const statusCls=s=>{
+    s=String(s||'').toLowerCase();
+    if(/closed|resolved|complete/.test(s)) return 'ok';
+    if(/progress|pending|review/.test(s)) return 'warn';
+    if(/open|reject/.test(s)) return 'bad';
+    return 'neutral';
+  };
+
+  let state = {
+    branding: { companyLogo:'', clientLogo:'', logoHeight:58, logoAlign:'split' },
+    sites: [],
+    progress: [],
+    photos: [],
+    ncrs: [],
+    challenges: [],
+    customSections: [],
+    signatures: [
+      { id: 'contractor_sig', role: "Contractor's Representative", name: '', image: '' },
+      { id: 'consultant_sig', role: 'Civil Consultant Signature', name: '', image: '' },
+      { id: 'associate_sig', role: 'Associate Civil Consultant', name: 'STEPHEN ADEBISI', image: '' }
+    ]
+  };
+
+  let currentTarget='project';
+  let pendingCarryData=null;
+  let confirmCallback=null;
+
+  /* ---------------- Toast & Confirm Helpers ---------------- */
+  function toast(msg, type='info'){
+    const el=document.createElement('div');
+    el.className='toast '+type;
+    el.textContent=msg;
+    $('toastWrap').appendChild(el);
+    setTimeout(()=>{el.style.opacity='0';el.style.transition='opacity .25s';setTimeout(()=>el.remove(),260);},3200);
+  }
+
+  function askConfirm(title, message, onYes){
+    $('confirmTitle').textContent=title;
+    $('confirmMessage').textContent=message;
+    confirmCallback=onYes;
+    $('confirmModal').classList.add('open');
+  }
+  $('btnConfirmCancel').onclick=()=>{$('confirmModal').classList.remove('open');confirmCallback=null;};
+  $('btnConfirmOk').onclick=()=>{$('confirmModal').classList.remove('open');if(confirmCallback)confirmCallback();confirmCallback=null;};
+
+  /* ---------------- Image Compression ---------------- */
+  function compressImage(file, maxDim=1100, quality=0.82){
+    return new Promise((resolve,reject)=>{
+      const reader=new FileReader();
+      reader.onerror=reject;
+      reader.onload=()=>{
+        const img=new Image();
+        img.onerror=()=>resolve(reader.result);
+        img.onload=()=>{
+          let w=img.width, h=img.height;
+          if(w>maxDim || h>maxDim){
+            if(w>h){h=Math.round(h*(maxDim/w));w=maxDim;}
+            else{w=Math.round(w*(maxDim/h));h=maxDim;}
+          }
+          const canvas=document.createElement('canvas');
+          canvas.width=w; canvas.height=h;
+          const ctx=canvas.getContext('2d');
+          ctx.drawImage(img,0,0,w,h);
+          const isPng = file.type==='image/png';
+          resolve(canvas.toDataURL(isPng?'image/png':'image/jpeg', quality));
+        };
+        img.src=reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  /* ---------------- Reusable Image Attachments ---------------- */
+  const IMG_TYPES=['image/png','image/jpeg','image/webp'];
+  const IMG_ACCEPT='image/png,image/jpeg,image/webp';
+  const attReg={};
+  const fileOk=f=>IMG_TYPES.includes(f.type) || (!f.type && /\.(png|jpe?g|webp)$/i.test(f.name||''));
+
+  function attCard(a,i){
+    return `<div class="att-card" data-att-i="${i}">
+      <div class="photo-preview-box" data-att-act="replace" data-att-rep-zone="1" title="Click or drop an image to replace">
+        ${a.src?`<img src="${a.src}" alt="Attachment ${i+1}">`:`<div class="photo-placeholder">No image</div>`}
+      </div>
+      <input type="file" accept="${IMG_ACCEPT}" class="hidden" data-att-rep>
+      <label>Caption</label>
+      <input data-att-key="caption" value="${esc(a.caption)}" placeholder="Describe the image">
+      <label>Reference no.</label>
+      <input data-att-key="reference" value="${esc(a.reference)}" placeholder="e.g. NCR-001 / Pile 300">
+      <label>Date</label>
+      <input type="date" data-att-key="date" value="${esc(a.date)}">
+      <div class="att-actions">
+        <button type="button" class="secondary" data-att-act="replace">Replace</button>
+        <button type="button" class="outline" data-att-act="download">Download</button>
+        <button type="button" class="danger" data-att-act="remove">Remove</button>
+      </div>
+    </div>`;
+  }
+  function attInner(list){
+    return `<div class="att-drop" data-att-drop>
+        <strong>Click to browse, drag &amp; drop images here, or use your camera</strong>
+        <div class="dropzone-sub">PNG, JPEG or WebP &middot; multiple images allowed</div>
+        <div class="att-btns">
+          <button type="button" class="secondary xs" data-att-act="browse">Choose Images</button>
+          <button type="button" class="secondary xs" data-att-act="camera">Take Photo</button>
+        </div>
+        <div class="att-count">${list.length} image${list.length===1?'':'s'} attached</div>
+        <input type="file" accept="${IMG_ACCEPT}" multiple class="hidden" data-att-input>
+        <input type="file" accept="${IMG_ACCEPT}" capture="environment" class="hidden" data-att-cam>
+      </div>
+      <div class="att-grid">${list.map(attCard).join('')}</div>`;
+  }
+  function attWidget(list){
+    const t=uid();
+    attReg[t]=list;
+    return `<div class="att" data-att="${t}">${attInner(list)}</div>`;
+  }
+  function attRefresh(box){
+    const list=attReg[box.dataset.att];
+    if(list) box.innerHTML=attInner(list);
+  }
+  async function addAttFiles(box, files){
+    const list=attReg[box.dataset.att];
+    if(!list) return;
+    let added=0, skipped=0;
+    for(const f of files){
+      if(!fileOk(f)){skipped++;continue;}
+      try{
+        const src=await compressImage(f,1100,0.82);
+        list.push({id:uid(),src,caption:'',reference:'',date:todayVal(),name:f.name||''});
+        added++;
+      }catch(e){skipped++;}
+    }
+    attRefresh(box);
+    autoSaveQuiet();
+    if(added) toast(added+' image'+(added===1?'':'s')+' attached','success');
+    if(skipped) toast(skipped+' file(s) skipped – only PNG, JPEG or WebP images are allowed','warn');
+  }
+  async function replaceAtt(box, idx, file){
+    const list=attReg[box.dataset.att];
+    if(!list||!list[idx]||!file) return;
+    if(!fileOk(file)){toast('Only PNG, JPEG or WebP images are allowed','warn');return;}
+    try{
+      list[idx].src=await compressImage(file,1100,0.82);
+      list[idx].name=file.name||list[idx].name;
+      attRefresh(box);autoSaveQuiet();toast('Image replaced','success');
+    }catch(e){toast('Could not read that image','warn');}
+  }
+  function downloadAtt(a,i){
+    if(!a||!a.src) return;
+    const m=/^data:(image\/[a-z+]+)/.exec(a.src);
+    const ext=m?({'image/jpeg':'jpg','image/png':'png','image/webp':'webp'}[m[1]]||'img'):'img';
+    let base=String(a.caption||a.reference||a.name||('attachment_'+(i+1))).replace(/\.[a-z0-9]+$/i,'').replace(/[^\w\- ]+/g,'').trim().slice(0,50);
+    if(!base) base='attachment_'+(i+1);
+    const el=document.createElement('a');
+    el.href=a.src; el.download=base.replace(/\s+/g,'_')+'.'+ext;
+    document.body.appendChild(el); el.click(); el.remove();
+  }
+
+  document.addEventListener('click',e=>{
+    const box=e.target.closest?.('.att'); if(!box) return;
+    const list=attReg[box.dataset.att]; if(!list) return;
+    const actEl=e.target.closest('[data-att-act]');
+    if(actEl){
+      e.stopPropagation();
+      const act=actEl.dataset.attAct;
+      const card=actEl.closest('[data-att-i]');
+      const i=card?Number(card.dataset.attI):-1;
+      if(act==='browse') box.querySelector('[data-att-input]').click();
+      else if(act==='camera') box.querySelector('[data-att-cam]').click();
+      else if(act==='replace' && card) card.querySelector('[data-att-rep]').click();
+      else if(act==='download') downloadAtt(list[i],i);
+      else if(act==='remove'){list.splice(i,1);attRefresh(box);autoSaveQuiet();toast('Image removed');}
+      return;
+    }
+    if(e.target.closest('[data-att-drop]') && e.target.tagName!=='INPUT'){
+      box.querySelector('[data-att-input]').click();
+    }
+  });
+  document.addEventListener('change',e=>{
+    const t=e.target;
+    const box=t.closest?.('.att'); if(!box) return;
+    if(t.matches('[data-att-input],[data-att-cam]')){
+      const files=[...t.files]; t.value='';
+      if(files.length) addAttFiles(box,files);
+    } else if(t.matches('[data-att-rep]')){
+      const card=t.closest('[data-att-i]');
+      const f=t.files?.[0]; t.value='';
+      if(card && f) replaceAtt(box,Number(card.dataset.attI),f);
+    }
+  });
+  document.addEventListener('input',e=>{
+    const t=e.target;
+    if(!t.dataset||!t.dataset.attKey) return;
+    const box=t.closest('.att'); const card=t.closest('[data-att-i]');
+    const list=box&&attReg[box.dataset.att];
+    if(!list||!card) return;
+    const item=list[Number(card.dataset.attI)];
+    if(item){item[t.dataset.attKey]=t.value;autoSaveQuiet();}
+  });
+  const dropTarget=e=>e.target.closest?.('[data-att-drop],[data-att-rep-zone]');
+  document.addEventListener('dragover',e=>{const d=dropTarget(e);if(d){e.preventDefault();d.classList.add('dragover');}});
+  document.addEventListener('dragleave',e=>{const d=dropTarget(e);if(d)d.classList.remove('dragover');});
+  document.addEventListener('drop',e=>{
+    const d=dropTarget(e); if(!d) return;
+    e.preventDefault(); d.classList.remove('dragover');
+    const box=d.closest('.att'); const files=[...(e.dataTransfer?.files||[])];
+    if(!box||!files.length) return;
+    if(d.matches('[data-att-rep-zone]')){
+      const card=d.closest('[data-att-i]');
+      replaceAtt(box,Number(card.dataset.attI),files[0]);
+    } else addAttFiles(box,files);
+  });
+
+  function normAtt(a){
+    return {id:a.id||uid(),src:a.src||'',caption:a.caption||'',reference:a.reference||'',date:a.date||'',name:a.name||''};
+  }
+
+  /* ---------------- Logo Upload & Header Sync ---------------- */
+  function renderLogoDropzones(){
+    const cPrev=$('companyLogoPreview');
+    if(state.branding.companyLogo){
+      cPrev.innerHTML=`<img class="logo-thumb" src="${state.branding.companyLogo}" alt="Company Logo">
+        <div class="dropzone-title">Company Logo Uploaded</div>
+        <div class="logo-actions">
+          <button type="button" class="secondary xs" data-logo-action="replace-company">Replace</button>
+          <button type="button" class="danger xs" data-logo-action="remove-company">Remove</button>
+        </div>`;
+      $('headerCompanyLogoImg').src=state.branding.companyLogo;
+      $('headerCompanyLogoBox').classList.remove('hidden');
+    } else {
+      cPrev.innerHTML=`<div class="dropzone-title">+ Upload Company / IPMC Logo</div>
+        <div class="dropzone-sub">Click or drag &amp; drop PNG, JPG, SVG</div>`;
+      $('headerCompanyLogoBox').classList.add('hidden');
+    }
+
+    const clPrev=$('clientLogoPreview');
+    if(state.branding.clientLogo){
+      clPrev.innerHTML=`<img class="logo-thumb" src="${state.branding.clientLogo}" alt="Client Logo">
+        <div class="dropzone-title">Client Logo Uploaded</div>
+        <div class="logo-actions">
+          <button type="button" class="secondary xs" data-logo-action="replace-client">Replace</button>
+          <button type="button" class="danger xs" data-logo-action="remove-client">Remove</button>
+        </div>`;
+      $('headerClientLogoImg').src=state.branding.clientLogo;
+      $('headerClientLogoBox').classList.remove('hidden');
+    } else {
+      clPrev.innerHTML=`<div class="dropzone-title">+ Upload Client Logo (Optional)</div>
+        <div class="dropzone-sub">Click or drag &amp; drop PNG, JPG, SVG</div>`;
+      $('headerClientLogoBox').classList.add('hidden');
+    }
+
+    $('logoHeight').value=state.branding.logoHeight||58;
+    $('logoHeightVal').textContent=(state.branding.logoHeight||58)+'px';
+    $('logoAlign').value=state.branding.logoAlign||'split';
+  }
+
+  async function handleLogoFile(which, file){
+    if(!file || !file.type.startsWith('image/')) return;
+    const dataUrl = await compressImage(file, 650, 0.9);
+    if(which==='company') state.branding.companyLogo=dataUrl;
+    else state.branding.clientLogo=dataUrl;
+    renderLogoDropzones();
+    autoSaveQuiet();
+    toast((which==='company'?'Company':'Client')+' logo updated','success');
+  }
+
+  function setupDropzone(zoneEl, inputEl, which){
+    zoneEl.addEventListener('click',e=>{
+      const act=e.target.closest('[data-logo-action]')?.dataset.logoAction;
+      if(act==='remove-company'){e.stopPropagation();state.branding.companyLogo='';renderLogoDropzones();autoSaveQuiet();return;}
+      if(act==='remove-client'){e.stopPropagation();state.branding.clientLogo='';renderLogoDropzones();autoSaveQuiet();return;}
+      inputEl.click();
+    });
+    zoneEl.addEventListener('dragover',e=>{e.preventDefault();zoneEl.classList.add('dragover');});
+    zoneEl.addEventListener('dragleave',()=>zoneEl.classList.remove('dragover'));
+    zoneEl.addEventListener('drop',e=>{
+      e.preventDefault();zoneEl.classList.remove('dragover');
+      if(e.dataTransfer.files?.[0]) handleLogoFile(which, e.dataTransfer.files[0]);
+    });
+    inputEl.addEventListener('change',e=>{
+      if(e.target.files?.[0]) handleLogoFile(which, e.target.files[0]);
+      e.target.value='';
+    });
+  }
+
+  setupDropzone($('companyLogoZone'), $('companyLogoInput'), 'company');
+  setupDropzone($('clientLogoZone'), $('clientLogoInput'), 'client');
+
+  $('logoHeight').addEventListener('input',e=>{
+    state.branding.logoHeight=Number(e.target.value)||58;
+    $('logoHeightVal').textContent=state.branding.logoHeight+'px';
+    autoSaveQuiet();
+  });
+  $('logoAlign').addEventListener('change',e=>{
+    state.branding.logoAlign=e.target.value;
+    autoSaveQuiet();
+  });
+
+  /* ---------------- Navigation ---------------- */
+  function go(targetId){
+    if(!$(targetId)) targetId='csManage';
+    currentTarget=targetId;
+    document.querySelectorAll('main section.panel').forEach(s=>s.classList.toggle('hidden', s.id!==targetId));
+    document.querySelectorAll('.side .nav').forEach(n=>n.classList.toggle('active', n.dataset.target===targetId));
+    if(targetId==='signoff') renderSignatures();
+    if(targetId==='previewPanel') buildPreview();
+  }
+  document.querySelector('.side').addEventListener('click',e=>{
+    const b=e.target.closest('.nav');
+    if(b) go(b.dataset.target);
+  });
+
+  /* ---------------- Site Inspections ---------------- */
+  function createSiteObj(data={}){
+    return {
+      id: uid(),
+      collapsed: false,
+      contractor: data.contractor || 'ONSHORE INFRA FZCO',
+      name: data.name || '',
+      zone: data.zone || '',
+      location: data.location || '',
+      activity: data.activity || '',
+      observations: data.observations || '',
+      cageNotes: data.cageNotes || '',
+      cages: (data.cages||[]).map(c=>({...c})),
+      equipment: (data.equipment||[]).map(e=>({...e})),
+      personnel: (data.personnel||[]).map(p=>({...p})),
+      piles: (data.piles||[]).map(p=>({...p})),
+      issues: (data.issues||[]).map(i=>({...i, images:(i.images||[]).map(normAtt)})),
+      next: data.next || '',
+      support: data.support || ''
+    };
+  }
+
+  function renderSites(){
+    const root=$('siteList');
+    root.innerHTML='';
+    state.sites.forEach((s,idx)=>{
+      const totalCrew=s.personnel.reduce((acc,r)=>acc+(Number(r.qty)||0),0);
+      const totalEq=s.equipment.reduce((acc,r)=>acc+(Number(r.qty)||0),0);
+      const card=document.createElement('div');
+      card.className='subcard';
+      card.dataset.siteId=s.id;
+      card.innerHTML=`
+        <div class="subhead">
+          <div>
+            <h3>Site ${idx+1} &ndash; <span data-site-heading>${esc(s.contractor)} &ndash; ${esc(s.name||'New Work-Front')}</span></h3>
+          </div>
+          <div class="subhead-actions no-print">
+            <button type="button" class="outline xs" data-act="toggle-site">${s.collapsed?'Expand':'Collapse'}</button>
+            <button type="button" class="outline xs" data-act="move-up" ${idx===0?'disabled':''}>&#8593;</button>
+            <button type="button" class="outline xs" data-act="move-down" ${idx===state.sites.length-1?'disabled':''}>&#8595;</button>
+            <button type="button" class="secondary xs" data-act="dup-site">Duplicate</button>
+            <button type="button" class="danger xs" data-act="del-site">Remove</button>
+          </div>
+        </div>
+        <div class="site-summary-strip">
+          <span class="mini-tag">Zone: ${esc(s.zone||'—')}</span>
+          <span class="mini-tag">Cages: ${s.cages.length}</span>
+          <span class="mini-tag">Equipment units: ${totalEq}</span>
+          <span class="mini-tag">Personnel: ${totalCrew}</span>
+          <span class="mini-tag">Pile logs: ${s.piles.length}</span>
+          <span class="mini-tag">Issues: ${s.issues.length}</span>
+        </div>
+        <div class="${s.collapsed?'hidden':''}" data-site-body>
+          <div class="grid">
+            <div class="field"><label>Contractor</label>
+              <input list="contractorPresets" data-site-field="contractor" value="${esc(s.contractor)}" placeholder="e.g. ONSHORE INFRA FZCO or TECON FZE">
+            </div>
+            <div class="field"><label>Site / work-front name</label>
+              <input data-site-field="name" value="${esc(s.name)}" placeholder="e.g. Ammonia Unit 411, Train 4">
+            </div>
+            <div class="field"><label>Zone / Train</label>
+              <input data-site-field="zone" value="${esc(s.zone)}" placeholder="e.g. Train 3 &amp; 4">
+            </div>
+            <div class="field"><label>Specific site location</label>
+              <input data-site-field="location" value="${esc(s.location)}" placeholder="Area / grid / work-front">
+            </div>
+            <div class="field full"><label>Activities executed / description of works</label>
+              <textarea data-site-field="activity">${esc(s.activity)}</textarea>
+            </div>
+            <div class="field full"><label>Inspection observations</label>
+              <textarea data-site-field="observations">${esc(s.observations)}</textarea>
+            </div>
+          </div>
+
+          <h4><span>Reinforcement Cage Configuration</span><button type="button" class="secondary xs no-print" data-act="add-row" data-type="cages">+ Add Cage Section</button></h4>
+          <div class="table-wrap"><table><thead><tr><th>Cage Section</th><th>Length</th><th>Main Bars</th><th>Stiffener Bars</th><th>Spiral Bars / Spacing</th><th>Other Details</th><th class="no-print"></th></tr></thead><tbody>
+            ${s.cages.map((r,i)=>`<tr>
+              <td><input list="cageSectionPresets" data-row-type="cages" data-row-idx="${i}" data-row-key="section" value="${esc(r.section)}"></td>
+              ${['length','main','stiffener','spiral','details'].map(k=>`<td><input data-row-type="cages" data-row-idx="${i}" data-row-key="${k}" value="${esc(r[k])}"></td>`).join('')}
+              <td class="no-print"><button type="button" class="danger xs" data-act="del-row" data-type="cages" data-idx="${i}">&times;</button></td>
+            </tr>`).join('')}
+          </tbody></table></div>
+          <div class="field"><label>Reinforcement steel &amp; lowering sequence notes</label>
+            <input data-site-field="cageNotes" value="${esc(s.cageNotes)}" placeholder="e.g. Steel designation: REAL TMT / AFL. Lowering sequence...">
+          </div>
+
+          <h4><span>Equipment Deployment</span><button type="button" class="secondary xs no-print" data-act="add-row" data-type="equipment">+ Add Equipment</button></h4>
+          <div class="table-wrap"><table><thead><tr><th>Equipment</th><th>Quantity</th><th>Working / Status</th><th>Remarks / Breakdown</th><th class="no-print"></th></tr></thead><tbody>
+            ${s.equipment.map((r,i)=>`<tr>
+              ${['name','qty','working','remarks'].map(k=>`<td><input data-row-type="equipment" data-row-idx="${i}" data-row-key="${k}" value="${esc(r[k])}"></td>`).join('')}
+              <td class="no-print"><button type="button" class="danger xs" data-act="del-row" data-type="equipment" data-idx="${i}">&times;</button></td>
+            </tr>`).join('')}
+          </tbody></table></div>
+
+          <h4><span>Personnel Deployment</span><button type="button" class="secondary xs no-print" data-act="add-row" data-type="personnel">+ Add Personnel</button></h4>
+          <div class="table-wrap"><table><thead><tr><th>Personnel Category</th><th>Quantity</th><th>Skill Classification</th><th>Remarks</th><th class="no-print"></th></tr></thead><tbody>
+            ${s.personnel.map((r,i)=>`<tr>
+              ${['category','qty','classification','remarks'].map(k=>`<td><input data-row-type="personnel" data-row-idx="${i}" data-row-key="${k}" value="${esc(r[k])}"></td>`).join('')}
+              <td class="no-print"><button type="button" class="danger xs" data-act="del-row" data-type="personnel" data-idx="${i}">&times;</button></td>
+            </tr>`).join('')}
+          </tbody></table></div>
+
+          <h4><span>Individual Pile Log</span><button type="button" class="secondary xs no-print" data-act="add-row" data-type="piles">+ Add Pile Record</button></h4>
+          <div class="table-wrap"><table><thead><tr><th>Pile No.</th><th>Method</th><th>Diameter (mm)</th><th>Depth (m)</th><th>Status</th><th>Remarks</th><th class="no-print"></th></tr></thead><tbody>
+            ${s.piles.map((r,i)=>`<tr>
+              <td><input data-row-type="piles" data-row-idx="${i}" data-row-key="pile" value="${esc(r.pile)}"></td>
+              <td><select data-row-type="piles" data-row-idx="${i}" data-row-key="method">${['Bored','Driven','CFA','Other'].map(m=>`<option ${r.method===m?'selected':''}>${m}</option>`).join('')}</select></td>
+              <td><input type="number" data-row-type="piles" data-row-idx="${i}" data-row-key="diameter" value="${esc(r.diameter)}"></td>
+              <td><input type="number" step="0.01" data-row-type="piles" data-row-idx="${i}" data-row-key="depth" value="${esc(r.depth)}"></td>
+              <td><select data-row-type="piles" data-row-idx="${i}" data-row-key="status">${['Ongoing','Completed','On hold','Rejected','Rebore required','Not started'].map(st=>`<option ${r.status===st?'selected':''}>${st}</option>`).join('')}</select></td>
+              <td><input data-row-type="piles" data-row-idx="${i}" data-row-key="remarks" value="${esc(r.remarks)}"></td>
+              <td class="no-print"><button type="button" class="danger xs" data-act="del-row" data-type="piles" data-idx="${i}">&times;</button></td>
+            </tr>`).join('')}
+          </tbody></table></div>
+
+          <h4><span>Delays &amp; Site Issues <span class="muted" style="font-weight:500">(formal NCRs and challenges have their own sections)</span></span><button type="button" class="secondary xs no-print" data-act="add-row" data-type="issues">+ Add Delay / Issue</button></h4>
+          ${s.issues.map((r,i)=>`<div class="subcard nested">
+            <div class="subhead"><strong>Issue ${i+1}</strong><button type="button" class="danger xs no-print" data-act="del-row" data-type="issues" data-idx="${i}">Remove</button></div>
+            <div class="grid three">
+              <div class="field"><label>Issue type</label><input data-row-type="issues" data-row-idx="${i}" data-row-key="type" value="${esc(r.type)}"></div>
+              <div class="field"><label>Date observed</label><input type="date" data-row-type="issues" data-row-idx="${i}" data-row-key="date" value="${esc(r.date)}"></div>
+              <div class="field"><label>Delay duration</label><input data-row-type="issues" data-row-idx="${i}" data-row-key="duration" value="${esc(r.duration)}" placeholder="e.g. 2 hours / Ongoing"></div>
+              <div class="field full"><label>Description</label><textarea data-row-type="issues" data-row-idx="${i}" data-row-key="description">${esc(r.description)}</textarea></div>
+              <div class="field"><label>Impact on work</label><input data-row-type="issues" data-row-idx="${i}" data-row-key="impact" value="${esc(r.impact)}"></div>
+              <div class="field"><label>Corrective action / recommendation</label><input data-row-type="issues" data-row-idx="${i}" data-row-key="action" value="${esc(r.action)}"></div>
+              <div class="field"><label>Status</label><select data-row-type="issues" data-row-idx="${i}" data-row-key="status">${['Open','In progress','Resolved','Pending'].map(st=>`<option ${r.status===st?'selected':''}>${st}</option>`).join('')}</select></div>
+              <div class="field full"><label>Image attachments</label>${attWidget(r.images||(r.images=[]))}</div>
+            </div>
+          </div>`).join('')}
+
+          <div class="grid" style="margin-top:14px">
+            <div class="field"><label>Planned next-day activities</label><textarea data-site-field="next">${esc(s.next)}</textarea></div>
+            <div class="field"><label>Support required / pending</label><textarea data-site-field="support">${esc(s.support)}</textarea></div>
+          </div>
+        </div>
+      `;
+      root.appendChild(card);
+    });
+    updateSidebarStats();
+  }
+
+  $('siteList').addEventListener('input',e=>{
+    const card=e.target.closest('[data-site-id]');
+    if(!card) return;
+    const s=state.sites.find(x=>x.id===card.dataset.siteId);
+    if(!s) return;
+
+    if(e.target.dataset.siteField){
+      const f=e.target.dataset.siteField;
+      s[f]=e.target.value;
+      if(f==='name' || f==='contractor'){
+        const h=card.querySelector('[data-site-heading]');
+        if(h) h.textContent=`${s.contractor} – ${s.name||'New Work-Front'}`;
+      }
+      autoSaveQuiet();
+      return;
+    }
+    if(e.target.dataset.rowType){
+      const {rowType, rowIdx, rowKey}=e.target.dataset;
+      if(s[rowType]?.[rowIdx]){
+        s[rowType][rowIdx][rowKey]=e.target.value;
+        autoSaveQuiet();
+      }
+    }
+  });
+
+  $('siteList').addEventListener('click',e=>{
+    const btn=e.target.closest('[data-act]');
+    if(!btn) return;
+    const card=btn.closest('[data-site-id]');
+    const idx=state.sites.findIndex(x=>x.id===card.dataset.siteId);
+    if(idx<0) return;
+    const s=state.sites[idx];
+    const act=btn.dataset.act;
+
+    if(act==='toggle-site'){s.collapsed=!s.collapsed;renderSites();}
+    else if(act==='move-up' && idx>0){[state.sites[idx-1],state.sites[idx]]=[state.sites[idx],state.sites[idx-1]];renderSites();autoSaveQuiet();}
+    else if(act==='move-down' && idx<state.sites.length-1){[state.sites[idx+1],state.sites[idx]]=[state.sites[idx],state.sites[idx+1]];renderSites();autoSaveQuiet();}
+    else if(act==='dup-site'){
+      const copy=createSiteObj({...s, name: s.name+' (Copy)'});
+      state.sites.splice(idx+1,0,copy);
+      renderSites();autoSaveQuiet();toast('Work-front site duplicated','success');
+    }
+    else if(act==='del-site'){
+      askConfirm('Remove Work-Front Site',`Delete "${s.name||'this site'}" and all its logs?`,()=>{
+        state.sites.splice(idx,1);renderSites();autoSaveQuiet();toast('Site removed');
+      });
+    }
+    else if(act==='add-row'){
+      const t=btn.dataset.type;
+      if(t==='cages') s.cages.push({section:'Bottom',length:'',main:'',stiffener:'',spiral:'',details:''});
+      else if(t==='equipment') s.equipment.push({name:'',qty:'',working:'',remarks:''});
+      else if(t==='personnel') s.personnel.push({category:'',qty:'',classification:'Skilled',remarks:''});
+      else if(t==='piles') s.piles.push({pile:'',method:'Bored',diameter:'1000',depth:'',status:'Ongoing',remarks:''});
+      else if(t==='issues') s.issues.push({type:'Site challenge / delay',date:val('reportDate'),description:'',impact:'',duration:'',action:'',status:'Open',images:[]});
+      renderSites();autoSaveQuiet();
+    }
+    else if(act==='del-row'){
+      const t=btn.dataset.type, rIdx=Number(btn.dataset.idx);
+      s[t].splice(rIdx,1);
+      renderSites();autoSaveQuiet();
+    }
+  });
+
+  $('btnAddSite').addEventListener('click',()=>{
+    state.sites.push(createSiteObj({contractor:'ONSHORE INFRA FZCO'}));
+    renderSites();autoSaveQuiet();toast('Added new work-front site','success');
+  });
+
+  /* ---------------- Progress Tracking ---------------- */
+  function renderProgress(){
+    const root=$('progressRows');
+    root.innerHTML='';
+    state.progress.forEach((r,i)=>{
+      const planned=Number(r.planned)||0;
+      const cum=Number(r.cumulative)||0;
+      const rem=Math.max(0, planned-cum);
+      const pct=planned>0 ? Math.min(100,(cum/planned)*100) : 0;
+      const div=document.createElement('div');
+      div.className='subcard';
+      div.dataset.progIdx=i;
+      div.innerHTML=`
+        <div class="subhead">
+          <strong>Work Package ${i+1} &mdash; <span data-prog-title>${esc(r.site||'New Package')}</span></strong>
+          <button type="button" class="danger xs no-print" data-del-prog="${i}">Remove</button>
+        </div>
+        <div class="grid three">
+          <div class="field"><label>Site / Area</label><input data-pk="site" value="${esc(r.site)}"></div>
+          <div class="field"><label>Work Package</label><input data-pk="work" value="${esc(r.work)}"></div>
+          <div class="field"><label>Unit</label><input data-pk="unit" value="${esc(r.unit)}"></div>
+          <div class="field"><label>Planned Total</label><input type="number" min="0" data-pk="planned" value="${esc(r.planned)}"></div>
+          <div class="field"><label>Completed Today</label><input type="number" min="0" data-pk="daily" value="${esc(r.daily)}"></div>
+          <div class="field"><label>Cumulative Completed</label><input type="number" min="0" data-pk="cumulative" value="${esc(r.cumulative)}"></div>
+        </div>
+        <div class="progress"><i data-prog-bar style="width:${pct.toFixed(1)}%"></i></div>
+        <p class="muted" style="margin:4px 0 0;font-size:12px" data-prog-meta>Remaining: <b>${rem}</b> &middot; Completion: <b>${pct.toFixed(1)}%</b></p>
+      `;
+      root.appendChild(div);
+    });
+    recalcProgressTotals();
+  }
+
+  function recalcProgressTotals(){
+    let totalP=0, totalC=0;
+    state.progress.forEach(r=>{
+      totalP += Number(r.planned)||0;
+      totalC += Number(r.cumulative)||0;
+    });
+    const rem=Math.max(0, totalP-totalC);
+    const pct=totalP>0 ? (totalC/totalP*100).toFixed(1)+'%' : '0%';
+    $('sumPlanned').textContent=totalP;
+    $('sumDone').textContent=totalC;
+    $('sumRemain').textContent=rem;
+    $('sumPercent').textContent=pct;
+    $('statOverallPct').textContent=pct;
+    $('navProgCount').textContent=state.progress.length;
+  }
+
+  $('progressRows').addEventListener('input',e=>{
+    const card=e.target.closest('[data-prog-idx]');
+    if(!card) return;
+    const i=Number(card.dataset.progIdx);
+    const k=e.target.dataset.pk;
+    if(!k || !state.progress[i]) return;
+    state.progress[i][k]=e.target.value;
+
+    const r=state.progress[i];
+    const planned=Number(r.planned)||0;
+    const cum=Number(r.cumulative)||0;
+    const rem=Math.max(0, planned-cum);
+    const pct=planned>0 ? Math.min(100,(cum/planned)*100) : 0;
+    card.querySelector('[data-prog-title]').textContent=r.site||'New Package';
+    card.querySelector('[data-prog-bar]').style.width=pct.toFixed(1)+'%';
+    card.querySelector('[data-prog-meta]').innerHTML=`Remaining: <b>${rem}</b> &middot; Completion: <b>${pct.toFixed(1)}%</b>`;
+    recalcProgressTotals();
+    autoSaveQuiet();
+  });
+
+  $('progressRows').addEventListener('click',e=>{
+    const btn=e.target.closest('[data-del-prog]');
+    if(!btn) return;
+    state.progress.splice(Number(btn.dataset.delProg),1);
+    renderProgress();autoSaveQuiet();
+  });
+
+  $('btnAddProgress').addEventListener('click',()=>{
+    state.progress.push({site:'',work:'Bored piling works',unit:'piles',planned:'',daily:'',cumulative:''});
+    renderProgress();autoSaveQuiet();
+  });
+
+  /* ---------------- NCR & Challenges ---------------- */
+  const NCR_STATUS=['Open','Under review','Corrective action in progress','Closed','Rejected'];
+  const CH_STATUS=['Open','In progress','Pending','Resolved'];
+  const COLL={
+    ncrs:{
+      root:'ncrList', label:'NCR', cls:'ncr', closed:['Closed'],
+      empty:'No NCRs recorded for this report. Use “+ Add NCR” to create one.',
+      title:e=>e.number||'New NCR',
+      blank:()=>({id:uid(),collapsed:false,number:'',date:todayVal(),party:'',location:'',description:'',action:'',status:'Open',target:'',images:[]}),
+      fields:[
+        {k:'number',l:'NCR number',t:'text'},
+        {k:'date',l:'Date issued',t:'date'},
+        {k:'party',l:'Contractor / responsible party',t:'text',list:'contractorPresets'},
+        {k:'location',l:'Location',t:'text'},
+        {k:'status',l:'Status',t:'select',opts:NCR_STATUS},
+        {k:'target',l:'Target closure date',t:'date'},
+        {k:'description',l:'Description',t:'textarea',full:true},
+        {k:'action',l:'Corrective action',t:'textarea',full:true}
+      ]
+    },
+    challenges:{
+      root:'challengeList', label:'Challenge', cls:'chal', closed:['Resolved'],
+      empty:'No challenges recorded for this report. Use “+ Add Challenge” to create one.',
+      title:e=>e.title||'New Challenge',
+      blank:()=>({id:uid(),collapsed:false,title:'',location:'',description:'',impact:'',party:'',action:'',target:'',status:'Open',images:[]}),
+      fields:[
+        {k:'title',l:'Title',t:'text',full:true},
+        {k:'location',l:'Location',t:'text'},
+        {k:'party',l:'Responsible party',t:'text',list:'contractorPresets'},
+        {k:'status',l:'Status',t:'select',opts:CH_STATUS},
+        {k:'target',l:'Target resolution date',t:'date'},
+        {k:'description',l:'Description',t:'textarea',full:true},
+        {k:'impact',l:'Impact on work',t:'textarea',full:true},
+        {k:'action',l:'Required action',t:'textarea',full:true}
+      ]
+    }
+  };
+
+  function normEntry(coll,e){
+    const base=COLL[coll].blank();
+    return {...base,...e,id:e.id||uid(),images:(e.images||[]).map(normAtt)};
+  }
+
+  function entryFieldHtml(f,v){
+    const attrs=`data-ek="${f.k}"`;
+    let ctl;
+    if(f.t==='textarea') ctl=`<textarea ${attrs}>${esc(v)}</textarea>`;
+    else if(f.t==='select'){
+      const opts=f.opts.includes(v)||!v?f.opts:[...f.opts,v];
+      ctl=`<select ${attrs}>${opts.map(o=>`<option ${o===v?'selected':''}>${esc(o)}</option>`).join('')}</select>`;
+    } else ctl=`<input type="${f.t}" ${f.list?`list="${f.list}"`:''} ${attrs} value="${esc(v)}">`;
+    return `<div class="field ${f.full?'full':''}"><label>${esc(f.l)}</label>${ctl}</div>`;
+  }
+
+  function renderColl(coll){
+    const cfg=COLL[coll], root=$(cfg.root), list=state[coll];
+    root.innerHTML=list.length?list.map((e,i)=>`
+      <div class="subcard ${cfg.cls}" data-coll="${coll}" data-eid="${e.id}">
+        <div class="subhead">
+          <h3>${cfg.label} ${i+1} &ndash; <span data-entry-title>${esc(cfg.title(e))}</span><span class="badge ${statusCls(e.status)}" data-entry-badge>${esc(e.status)}</span></h3>
+          <div class="subhead-actions no-print">
+            <button type="button" class="outline xs" data-ent-act="toggle">${e.collapsed?'Expand':'Collapse'}</button>
+            <button type="button" class="secondary xs" data-ent-act="dup">Duplicate</button>
+            <button type="button" class="danger xs" data-ent-act="del">Remove</button>
+          </div>
+        </div>
+        <div class="${e.collapsed?'hidden':''}">
+          <div class="grid">${cfg.fields.map(f=>entryFieldHtml(f,e[f.k])).join('')}</div>
+          <h4><span>Image Attachments</span></h4>
+          ${attWidget(e.images)}
+        </div>
+      </div>`).join(''):`<p class="empty-note">${cfg.empty}</p>`;
+    updateSidebarStats();
+  }
+
+  function setupColl(coll){
+    const cfg=COLL[coll], root=$(cfg.root);
+    root.addEventListener('input',e=>{
+      const card=e.target.closest('[data-eid]');
+      const k=e.target.dataset?.ek;
+      if(!card||!k) return;
+      const ent=state[coll].find(x=>x.id===card.dataset.eid);
+      if(!ent) return;
+      ent[k]=e.target.value;
+      const tEl=card.querySelector('[data-entry-title]');
+      if(tEl) tEl.textContent=cfg.title(ent);
+      const bEl=card.querySelector('[data-entry-badge]');
+      if(bEl){bEl.textContent=ent.status;bEl.className='badge '+statusCls(ent.status);}
+      updateSidebarStats();
+      autoSaveQuiet();
+    });
+    root.addEventListener('click',e=>{
+      const btn=e.target.closest('[data-ent-act]');
+      if(!btn) return;
+      const card=btn.closest('[data-eid]');
+      const idx=state[coll].findIndex(x=>x.id===card.dataset.eid);
+      if(idx<0) return;
+      const ent=state[coll][idx];
+      const act=btn.dataset.entAct;
+      if(act==='toggle'){ent.collapsed=!ent.collapsed;renderColl(coll);}
+      else if(act==='dup'){
+        const copy=clone(ent); copy.id=uid(); copy.images.forEach(a=>a.id=uid());
+        if(coll==='ncrs') copy.number=''; else copy.title=(copy.title||'')+' (Copy)';
+        state[coll].splice(idx+1,0,copy);
+        renderColl(coll);autoSaveQuiet();toast(cfg.label+' duplicated','success');
+      }
+      else if(act==='del'){
+        askConfirm('Remove '+cfg.label,`Delete this ${cfg.label} entry and its image attachments?`,()=>{
+          state[coll].splice(idx,1);renderColl(coll);autoSaveQuiet();toast(cfg.label+' removed');
+        });
+      }
+    });
+  }
+  setupColl('ncrs');
+  setupColl('challenges');
+
+  $('btnAddNcr').addEventListener('click',()=>{
+    const e=COLL.ncrs.blank();
+    e.number='NCR-'+String(state.ncrs.length+1).padStart(3,'0');
+    state.ncrs.push(e);
+    renderColl('ncrs');autoSaveQuiet();toast('NCR added','success');
+    $('ncrList').lastElementChild?.scrollIntoView({behavior:'smooth',block:'center'});
+  });
+  $('btnAddChallenge').addEventListener('click',()=>{
+    state.challenges.push(COLL.challenges.blank());
+    renderColl('challenges');autoSaveQuiet();toast('Challenge added','success');
+    $('challengeList').lastElementChild?.scrollIntoView({behavior:'smooth',block:'center'});
+  });
+
+  /* ---------------- Custom Sections ---------------- */
+  const CF_TYPES=[['text','Text (single line)'],['textarea','Text (multi-line)'],['number','Number'],['date','Date'],['dropdown','Dropdown'],['checkbox','Checkbox'],['table','Table'],['image','Image']];
+  const typeLabel=t=>(CF_TYPES.find(x=>x[0]===t)||[t,t])[1];
+  const splitList=s=>String(s||'').split(/[,\n]/).map(x=>x.trim()).filter(Boolean);
+  const tableCols=f=>{const c=splitList(f.columns);return c.length?c:['Item','Details'];};
+  const isArrType=f=>f.type==='table'||f.type==='image';
+
+  function newField(label,type){return {id:uid(),label:label||'',type:type||'text',required:false,options:'',columns:''};}
+  function newEntry(){return {id:uid(),values:{}};}
+  function normCS(s){
+    return {
+      id:s.id||uid(),
+      name:s.name||'Untitled Section',
+      repeatable:!!s.repeatable,
+      required:!!s.required,
+      appear:s.appear!==false,
+      hidden:!!s.hidden,
+      save:!!s.save,
+      fields:(s.fields||[]).map(f=>({id:f.id||uid(),label:f.label||'',type:f.type||'text',required:!!f.required,options:f.options||'',columns:f.columns||''})),
+      entries:(s.entries||[]).map(e=>{
+        const values=clone(e.values||{});
+        Object.keys(values).forEach(k=>{if(Array.isArray(values[k])&&values[k].length&&values[k][0]&&typeof values[k][0]==='object'&&!Array.isArray(values[k][0])) values[k]=values[k].map(normAtt);});
+        return {id:e.id||uid(),values};
+      })
+    };
+  }
+  function ensureEntry(s){if(!s.entries.length) s.entries.push(newEntry());}
+  function fixVal(e,f){
+    let v=e.values[f.id];
+    if(isArrType(f)){ if(!Array.isArray(v)) v=[]; }
+    else if(f.type==='checkbox'){ if(typeof v!=='boolean') v=false; }
+    else if(typeof v!=='string'&&typeof v!=='number') v='';
+    e.values[f.id]=v;
+    return v;
+  }
+  function entryHasContent(s,e){
+    return s.fields.some(f=>{
+      const v=fixVal(e,f);
+      if(f.type==='table') return v.some(r=>(r||[]).some(c=>String(c??'').trim()));
+      if(f.type==='image') return v.length>0;
+      if(f.type==='checkbox') return v===true;
+      return String(v).trim()!=='';
+    });
+  }
+  function fieldMissing(e,f){
+    const v=fixVal(e,f);
+    if(f.type==='table') return !v.some(r=>(r||[]).some(c=>String(c??'').trim()));
+    if(f.type==='image') return v.length===0;
+    if(f.type==='checkbox') return v!==true;
+    return String(v).trim()==='';
+  }
+  function validateCustom(){
+    const msgs=[];
+    state.customSections.forEach(s=>{
+      if(s.hidden||!s.appear) return;
+      ensureEntry(s);
+      if(s.required && !s.entries.some(e=>entryHasContent(s,e))) msgs.push(`“${s.name}”: this section is required but has no data.`);
+      s.entries.forEach((e,i)=>{
+        if(!s.repeatable&&i>0) return;
+        if(!entryHasContent(s,e) && !s.required) return;
+        s.fields.forEach(f=>{
+          if(f.required && fieldMissing(e,f)) msgs.push(`“${s.name}”${s.repeatable?' – entry '+(i+1):''}: “${f.label||'Untitled field'}” is required.`);
+        });
+      });
+    });
+    return msgs;
+  }
+
+  function csFieldHtml(s,e,f){
+    const v=fixVal(e,f);
+    const attr=`data-fid="${f.id}"`;
+    const lab=`<label>${esc(f.label||'Untitled field')}${f.required?' <span class="req">*</span>':''}</label>`;
+    switch(f.type){
+      case 'textarea': return `<div class="field full">${lab}<textarea ${attr}>${esc(v)}</textarea></div>`;
+      case 'number': return `<div class="field">${lab}<input type="number" step="any" ${attr} value="${esc(v)}"></div>`;
+      case 'date': return `<div class="field">${lab}<input type="date" ${attr} value="${esc(v)}"></div>`;
+      case 'dropdown': {
+        const opts=splitList(f.options);
+        return `<div class="field">${lab}<select ${attr}><option value=""></option>${opts.map(o=>`<option ${o===v?'selected':''}>${esc(o)}</option>`).join('')}${v&&!opts.includes(v)?`<option selected>${esc(v)}</option>`:''}</select></div>`;
+      }
+      case 'checkbox': return `<div class="field"><label class="chk"><input type="checkbox" ${attr} ${v?'checked':''}> ${esc(f.label||'Untitled field')}${f.required?' <span class="req">*</span>':''}</label></div>`;
+      case 'table': {
+        const cols=tableCols(f);
+        return `<div class="field full">${lab}
+          <div class="table-wrap"><table><thead><tr>${cols.map(c=>`<th>${esc(c)}</th>`).join('')}<th class="no-print"></th></tr></thead><tbody>
+          ${v.map((row,ri)=>`<tr>${cols.map((c,ci)=>`<td><input ${attr} data-tr="${ri}" data-tc="${ci}" value="${esc((row||[])[ci])}"></td>`).join('')}<td class="no-print"><button type="button" class="danger xs" data-cs-act="del-trow" ${attr} data-tr="${ri}">&times;</button></td></tr>`).join('')}
+          </tbody></table></div>
+          <div><button type="button" class="secondary xs no-print" data-cs-act="add-trow" ${attr}>+ Add Row</button></div></div>`;
+      }
+      case 'image': return `<div class="field full">${lab}${attWidget(v)}</div>`;
+      default: return `<div class="field">${lab}<input ${attr} value="${esc(v)}"></div>`;
+    }
+  }
+
+  function csControls(s,idx){
+    return `<button type="button" class="secondary xs" data-cs-act="edit">Edit</button>
+      <button type="button" class="secondary xs" data-cs-act="dup">Duplicate</button>
+      <button type="button" class="outline xs" data-cs-act="up" ${idx===0?'disabled':''}>&#8593;</button>
+      <button type="button" class="outline xs" data-cs-act="down" ${idx===state.customSections.length-1?'disabled':''}>&#8595;</button>
+      <button type="button" class="outline xs" data-cs-act="hide">${s.hidden?'Show':'Hide'}</button>
+      <button type="button" class="danger xs" data-cs-act="del">Delete</button>`;
+  }
+
+  function csPageHtml(s,idx){
+    ensureEntry(s);
+    const ents=s.repeatable?s.entries:s.entries.slice(0,1);
+    return `<section class="panel ${currentTarget==='cs_'+s.id?'':'hidden'}" id="cs_${s.id}" data-cs-sec="${s.id}">
+      <div class="section-head">
+        <div>
+          <h2>${esc(s.name)}</h2>
+          <p class="hint">Custom section &middot; ${s.repeatable?'repeatable entries':'single entry'} &middot; ${s.required?'required':'optional'} &middot; ${s.appear?'included in report &amp; PDF':'not included in report'}</p>
+        </div>
+        <div class="subhead-actions no-print">${csControls(s,idx)}</div>
+      </div>
+      ${ents.map((e,i)=>`<div class="subcard" data-eid="${e.id}">
+        ${s.repeatable?`<div class="subhead"><strong>Entry ${i+1}</strong><button type="button" class="danger xs no-print" data-cs-act="del-entry">Remove</button></div>`:''}
+        <div class="grid">${s.fields.map(f=>csFieldHtml(s,e,f)).join('')||'<p class="muted">This section has no fields yet. Use Edit to add some.</p>'}</div>
+      </div>`).join('')}
+      ${s.repeatable?`<button type="button" class="no-print" data-cs-act="add-entry">+ Add Entry</button>`:''}
+    </section>`;
+  }
+
+  function renderCustomPages(){
+    state.customSections.forEach(ensureEntry);
+    $('customPages').innerHTML=state.customSections.map((s,i)=>s.hidden?'':csPageHtml(s,i)).join('');
+  }
+  function renderCustomNav(){
+    $('navCustom').innerHTML=state.customSections.filter(s=>!s.hidden).map(s=>`<button class="nav sub ${currentTarget==='cs_'+s.id?'active':''}" data-target="cs_${s.id}"><span>${esc(s.name)}</span></button>`).join('');
+  }
+  function renderCsManage(){
+    const root=$('csManageList');
+    root.innerHTML=state.customSections.length?state.customSections.map((s,i)=>`
+      <div class="subcard ${s.hidden?'is-hidden':''}" data-cs-sec="${s.id}">
+        <div class="subhead">
+          <div>
+            <h3>${i+1}. ${esc(s.name)}</h3>
+            <div class="site-summary-strip" style="margin:6px 0 0">
+              <span class="mini-tag">${s.fields.length} field${s.fields.length===1?'':'s'}</span>
+              <span class="mini-tag">${s.repeatable?'Repeatable':'Single entry'}</span>
+              <span class="mini-tag ${s.required?'red':''}">${s.required?'Required':'Optional'}</span>
+              <span class="mini-tag ${s.appear?'green':''}">${s.appear?'In report &amp; PDF':'Not in report'}</span>
+              ${s.save?'<span class="mini-tag gold">Saved for future reports</span>':''}
+              ${s.hidden?'<span class="mini-tag red">Hidden</span>':''}
+            </div>
+          </div>
+          <div class="subhead-actions no-print">
+            ${s.hidden?'':'<button type="button" class="primary-green xs" data-cs-act="open">Open</button>'}
+            ${csControls(s,i)}
+          </div>
+        </div>
+        <p class="muted" style="margin:0;font-size:12px">Fields: ${s.fields.map(f=>esc(f.label||'Untitled')+' ('+esc(typeLabel(f.type))+(f.required?', required':'')+')').join(' &middot; ')||'none'}</p>
+      </div>`).join(''):`<p class="empty-note">No custom sections yet. Use “+ Add Custom Section” to design your own fields, tables or image uploads.</p>`;
+  }
+  function renderCustomAll(){
+    if(currentTarget.startsWith('cs_')){
+      const sid=currentTarget.slice(3);
+      if(!state.customSections.some(s=>s.id===sid&&!s.hidden)) currentTarget='csManage';
+    }
+    renderCsManage();
+    renderCustomPages();
+    renderCustomNav();
+    document.querySelectorAll('main section.panel').forEach(s=>s.classList.toggle('hidden', s.id!==currentTarget));
+    document.querySelectorAll('.side .nav').forEach(n=>n.classList.toggle('active', n.dataset.target===currentTarget));
+    updateSidebarStats();
+  }
+
+  function cloneSectionFresh(s){
+    const c=clone(s);
+    const fmap={};
+    c.id=uid();
+    c.name=s.name+' (Copy)';
+    c.hidden=false;
+    c.fields.forEach(f=>{const n=uid();fmap[f.id]=n;f.id=n;});
+    c.entries.forEach(e=>{
+      const nv={};
+      Object.keys(e.values||{}).forEach(k=>{
+        let v=e.values[k];
+        if(Array.isArray(v)) v=v.map(x=>(x&&typeof x==='object'&&!Array.isArray(x))?{...x,id:uid()}:x);
+        nv[fmap[k]||k]=v;
+      });
+      e.values=nv; e.id=uid();
+    });
+    return c;
+  }
+
+  function csAct(act,sid,btn){
+    const idx=state.customSections.findIndex(s=>s.id===sid);
+    if(idx<0) return;
+    const s=state.customSections[idx];
+    const entEl=btn?.closest?.('[data-eid]');
+    const eid=entEl?.dataset.eid;
+    const ent=eid?s.entries.find(x=>x.id===eid):null;
+    const f=btn?.dataset?.fid?s.fields.find(x=>x.id===btn.dataset.fid):null;
+
+    if(act==='open') go('cs_'+sid);
+    else if(act==='edit') openCsBuilder(s);
+    else if(act==='dup'){
+      state.customSections.splice(idx+1,0,cloneSectionFresh(s));
+      renderCustomAll();autoSaveQuiet();toast('Section duplicated','success');
+    }
+    else if(act==='up'&&idx>0){[state.customSections[idx-1],state.customSections[idx]]=[state.customSections[idx],state.customSections[idx-1]];renderCustomAll();autoSaveQuiet();}
+    else if(act==='down'&&idx<state.customSections.length-1){[state.customSections[idx+1],state.customSections[idx]]=[state.customSections[idx],state.customSections[idx+1]];renderCustomAll();autoSaveQuiet();}
+    else if(act==='hide'){
+      s.hidden=!s.hidden;
+      if(s.hidden&&currentTarget==='cs_'+sid) currentTarget='csManage';
+      renderCustomAll();autoSaveQuiet();
+      toast(s.hidden?'Section hidden from navigation and report':'Section visible again');
+    }
+    else if(act==='del'){
+      askConfirm('Delete Custom Section',`Delete “${s.name}” and all its entries?${s.save?' It will also be removed from saved sections for future reports.':''}`,()=>{
+        state.customSections.splice(idx,1);
+        if(currentTarget==='cs_'+sid) currentTarget='csManage';
+        renderCustomAll();autoSaveQuiet();toast('Section deleted');
+      });
+    }
+    else if(act==='add-entry'){s.entries.push(newEntry());renderCustomAll();autoSaveQuiet();}
+    else if(act==='del-entry'&&ent){
+      if(s.entries.length<=1) s.entries[0]=newEntry();
+      else s.entries.splice(s.entries.indexOf(ent),1);
+      renderCustomAll();autoSaveQuiet();
+    }
+    else if(act==='add-trow'&&ent&&f){fixVal(ent,f).push(tableCols(f).map(()=>''));renderCustomPages();autoSaveQuiet();}
+    else if(act==='del-trow'&&ent&&f){fixVal(ent,f).splice(Number(btn.dataset.tr),1);renderCustomPages();autoSaveQuiet();}
+  }
+
+  function handleCsClick(e){
+    const btn=e.target.closest('[data-cs-act]');
+    if(!btn) return;
+    const sid=btn.dataset.csId||btn.closest('[data-cs-sec]')?.dataset.csSec;
+    if(!sid) return;
+    csAct(btn.dataset.csAct,sid,btn);
+  }
+  $('csManage').addEventListener('click',handleCsClick);
+  $('customPages').addEventListener('click',handleCsClick);
+
+  $('customPages').addEventListener('input',e=>{
+    const t=e.target;
+    if(!t.dataset||!t.dataset.fid) return;
+    const secEl=t.closest('[data-cs-sec]'), entEl=t.closest('[data-eid]');
+    if(!secEl||!entEl) return;
+    const s=state.customSections.find(x=>x.id===secEl.dataset.csSec);
+    const ent=s?.entries.find(x=>x.id===entEl.dataset.eid);
+    const f=s?.fields.find(x=>x.id===t.dataset.fid);
+    if(!ent||!f) return;
+    if(t.dataset.tr!==undefined){
+      const rows=fixVal(ent,f);
+      const ri=Number(t.dataset.tr), ci=Number(t.dataset.tc);
+      rows[ri]=tableCols(f).map((_,k)=>(rows[ri]||[])[k]??'');
+      rows[ri][ci]=t.value;
+    } else if(f.type==='checkbox') ent.values[f.id]=t.checked;
+    else ent.values[f.id]=t.value;
+    autoSaveQuiet();
+  });
+
+  /* Custom section builder modal */
+  let csDraft=null;
+  function openCsBuilder(s){
+    if(s){
+      csDraft={isNew:false,id:s.id,name:s.name,repeatable:s.repeatable,required:s.required,appear:s.appear,save:s.save,fields:clone(s.fields),pos:state.customSections.indexOf(s)+1};
+      $('csModalTitle').textContent='Edit Custom Section';
+    } else {
+      csDraft={isNew:true,id:uid(),name:'',repeatable:false,required:false,appear:true,save:false,fields:[newField('Field 1','text')],pos:state.customSections.length+1};
+      $('csModalTitle').textContent='Add Custom Section';
+    }
+    $('csName').value=csDraft.name;
+    $('csPos').value=csDraft.pos;
+    $('csPos').max=Math.max(state.customSections.length+(csDraft.isNew?1:0),1);
+    $('csRepeat').checked=csDraft.repeatable;
+    $('csRequired').checked=csDraft.required;
+    $('csAppear').checked=csDraft.appear;
+    $('csSave').checked=csDraft.save;
+    renderCsFields();
+    $('csModal').classList.add('open');
+    setTimeout(()=>$('csName').focus(),50);
+  }
+  function renderCsFields(){
+    $('csFieldList').innerHTML=csDraft.fields.map((f,i)=>{
+      const cfgOn=f.type==='dropdown'||f.type==='table';
+      const cfgLabel=f.type==='dropdown'?'Options (comma-separated)':f.type==='table'?'Table columns (comma-separated)':'Options / columns';
+      const cfgPh=f.type==='dropdown'?'e.g. Low, Medium, High':f.type==='table'?'e.g. Item, Qty, Remarks':'Not used for this type';
+      const cfgVal=f.type==='dropdown'?f.options:f.type==='table'?f.columns:'';
+      return `<div class="cs-frow" data-fi="${i}">
+        <div class="field"><label>Field label</label><input data-fk="label" value="${esc(f.label)}" placeholder="e.g. Test result"></div>
+        <div class="field"><label>Field type</label><select data-fk="type">${CF_TYPES.map(t=>`<option value="${t[0]}" ${f.type===t[0]?'selected':''}>${t[1]}</option>`).join('')}</select></div>
+        <div class="field"><label>${cfgLabel}</label><input data-fk="config" ${cfgOn?'':'disabled'} value="${esc(cfgVal)}" placeholder="${cfgPh}"></div>
+        <label class="chk"><input type="checkbox" data-fk="required" ${f.required?'checked':''}> Required</label>
+        <div class="cs-frow-actions">
+          <button type="button" class="outline xs" data-fact="up" ${i===0?'disabled':''}>&#8593;</button>
+          <button type="button" class="outline xs" data-fact="down" ${i===csDraft.fields.length-1?'disabled':''}>&#8595;</button>
+          <button type="button" class="danger xs" data-fact="del">&times;</button>
+        </div>
+      </div>`;
+    }).join('')||'<p class="empty-note">No fields yet. Add at least one field.</p>';
+  }
+  $('csFieldList').addEventListener('input',e=>{
+    const row=e.target.closest('[data-fi]'); if(!row||!csDraft) return;
+    const f=csDraft.fields[Number(row.dataset.fi)]; const k=e.target.dataset.fk;
+    if(!f||!k) return;
+    if(k==='required') f.required=e.target.checked;
+    else if(k==='config'){ if(f.type==='dropdown') f.options=e.target.value; else if(f.type==='table') f.columns=e.target.value; }
+    else if(k==='type'){ f.type=e.target.value; renderCsFields(); }
+    else f[k]=e.target.value;
+  });
+  $('csFieldList').addEventListener('click',e=>{
+    const b=e.target.closest('[data-fact]'); if(!b||!csDraft) return;
+    const i=Number(b.closest('[data-fi]').dataset.fi);
+    const a=b.dataset.fact;
+    if(a==='del') csDraft.fields.splice(i,1);
+    else if(a==='up'&&i>0) [csDraft.fields[i-1],csDraft.fields[i]]=[csDraft.fields[i],csDraft.fields[i-1]];
+    else if(a==='down'&&i<csDraft.fields.length-1) [csDraft.fields[i+1],csDraft.fields[i]]=[csDraft.fields[i],csDraft.fields[i+1]];
+    renderCsFields();
+  });
+  $('btnCsAddField').addEventListener('click',()=>{
+    if(!csDraft) return;
+    csDraft.fields.push(newField('Field '+(csDraft.fields.length+1),'text'));
+    renderCsFields();
+  });
+  $('btnCsCancel').addEventListener('click',()=>{$('csModal').classList.remove('open');csDraft=null;});
+  $('btnCsSave').addEventListener('click',()=>{
+    if(!csDraft) return;
+    const name=$('csName').value.trim();
+    if(!name){toast('Please enter a section name','warn');$('csName').focus();return;}
+    if(!csDraft.fields.length){toast('Add at least one field','warn');return;}
+    csDraft.fields.forEach((f,i)=>{if(!String(f.label).trim()) f.label='Field '+(i+1);});
+    const total=state.customSections.length+(csDraft.isNew?1:0);
+    let pos=Math.min(Math.max(parseInt($('csPos').value,10)||total,1),total);
+    const base={
+      id:csDraft.id,name,
+      repeatable:$('csRepeat').checked,
+      required:$('csRequired').checked,
+      appear:$('csAppear').checked,
+      save:$('csSave').checked,
+      fields:csDraft.fields.map(f=>({...f,label:String(f.label).trim()}))
+    };
+    let sec;
+    if(csDraft.isNew){
+      sec=normCS({...base,hidden:false,entries:[newEntry()]});
+    } else {
+      const old=state.customSections.find(x=>x.id===csDraft.id);
+      sec=normCS({...base,hidden:old?old.hidden:false,entries:old?old.entries:[newEntry()]});
+      state.customSections=state.customSections.filter(x=>x.id!==csDraft.id);
+    }
+    state.customSections.splice(pos-1,0,sec);
+    const wasNew=csDraft.isNew;
+    $('csModal').classList.remove('open');
+    csDraft=null;
+    if(wasNew) currentTarget='cs_'+sec.id;
+    renderCustomAll();autoSaveQuiet();
+    toast(wasNew?'Custom section created':'Custom section updated','success');
+  });
+  ['btnAddCustomTop','btnAddCustomNav','btnAddCustomManage'].forEach(id=>$(id).addEventListener('click',()=>openCsBuilder(null)));
+
+  /* Saved templates (persist across browser sessions) */
+  function syncTemplates(){
+    try{
+      const tpl=state.customSections.filter(s=>s.save).map(s=>({...clone(s),entries:[],hidden:s.hidden}));
+      localStorage.setItem(TEMPLATE_KEY, JSON.stringify(tpl));
+    }catch(e){}
+  }
+  function loadTemplates(){
+    try{
+      const raw=localStorage.getItem(TEMPLATE_KEY);
+      const arr=raw?JSON.parse(raw):[];
+      return Array.isArray(arr)?arr:[];
+    }catch(e){return [];}
+  }
+  function mergeTemplates(){
+    loadTemplates().forEach(t=>{
+      if(!state.customSections.some(s=>s.id===t.id)){
+        const sec=normCS({...t,entries:[],save:true});
+        state.customSections.push(sec);
+      }
+    });
+  }
+
+  /* ---------------- Photo Register ---------------- */
+  function renderPhotos(){
+    const root=$('photoList');
+    root.innerHTML='';
+    state.photos.forEach((p,i)=>{
+      const card=document.createElement('div');
+      card.className='photo-card';
+      card.dataset.photoIdx=i;
+      card.innerHTML=`
+        <div class="photo-preview-box" data-photo-upload="${i}" title="Click or drop image to attach/replace">
+          ${p.src
+            ? `<img src="${p.src}" alt="Site Photo ${i+1}">`
+            : `<div class="photo-placeholder"><strong>Plate ${i+1}: No Image Attached</strong><br>Click or drop photo here</div>`}
+        </div>
+        <input type="file" accept="image/*" class="hidden" data-photo-file="${i}">
+        <label>Caption</label>
+        <input data-photo-key="caption" value="${esc(p.caption)}" placeholder="Describe the photograph">
+        <label>Site / Location</label>
+        <input data-photo-key="site" value="${esc(p.site)}" placeholder="Site / work-front">
+        <label>Pile / Equipment Ref.</label>
+        <input data-photo-key="reference" value="${esc(p.reference)}" placeholder="e.g. Pile 300 / Area F6">
+        <div style="display:flex;gap:6px;margin-top:4px">
+          <button type="button" class="secondary xs" data-photo-upload="${i}" style="flex:1">${p.src?'Replace Image':'Upload Image'}</button>
+          <button type="button" class="danger xs" data-photo-del="${i}">Remove</button>
+        </div>
+      `;
+      root.appendChild(card);
+    });
+    updateSidebarStats();
+  }
+
+  async function addPhotoFiles(fileList){
+    for(const file of [...fileList]){
+      if(!file.type.startsWith('image/')) continue;
+      const src=await compressImage(file, 1150, 0.82);
+      state.photos.push({src, caption:'', site:'', reference:''});
+    }
+    renderPhotos();autoSaveQuiet();
+    toast('Site photograph(s) added','success');
+  }
+
+  const pDrop=$('photoDropZone');
+  pDrop.addEventListener('click',()=>$('photoFiles').click());
+  pDrop.addEventListener('dragover',e=>{e.preventDefault();pDrop.classList.add('dragover');});
+  pDrop.addEventListener('dragleave',()=>pDrop.classList.remove('dragover'));
+  pDrop.addEventListener('drop',e=>{e.preventDefault();pDrop.classList.remove('dragover');if(e.dataTransfer.files?.length)addPhotoFiles(e.dataTransfer.files);});
+  $('photoFiles').addEventListener('change',e=>{if(e.target.files?.length)addPhotoFiles(e.target.files);e.target.value='';});
+
+  $('photoList').addEventListener('input',e=>{
+    const card=e.target.closest('[data-photo-idx]');
+    if(!card || !e.target.dataset.photoKey) return;
+    state.photos[Number(card.dataset.photoIdx)][e.target.dataset.photoKey]=e.target.value;
+    autoSaveQuiet();
+  });
+
+  $('photoList').addEventListener('click',e=>{
+    const up=e.target.closest('[data-photo-upload]');
+    if(up){
+      const idx=up.dataset.photoUpload;
+      $('photoList').querySelector(`[data-photo-file="${idx}"]`)?.click();
+      return;
+    }
+    const del=e.target.closest('[data-photo-del]');
+    if(del){
+      state.photos.splice(Number(del.dataset.photoDel),1);
+      renderPhotos();autoSaveQuiet();
+    }
+  });
+
+  $('photoList').addEventListener('change',async e=>{
+    if(e.target.dataset.photoFile!==undefined && e.target.files?.[0]){
+      const idx=Number(e.target.dataset.photoFile);
+      state.photos[idx].src=await compressImage(e.target.files[0], 1150, 0.82);
+      renderPhotos();autoSaveQuiet();toast('Photo image updated','success');
+    }
+  });
+
+  /* ---------------- Digital Signature Pads ---------------- */
+  function renderSignatures(){
+    const grid=$('sigGrid');
+    grid.innerHTML='';
+    state.signatures.forEach((sig,idx)=>{
+      const card=document.createElement('div');
+      card.className='sig-card';
+      card.innerHTML=`
+        <div class="sig-head">
+          <strong>${esc(sig.role)}</strong>
+          <button type="button" class="outline xs" data-clear-sig="${idx}">Clear Pad</button>
+        </div>
+        <div class="sig-canvas-wrap">
+          <canvas id="sigCanvas_${idx}"></canvas>
+          <div class="sig-guide">Sign above line</div>
+        </div>
+        <div class="field">
+          <label>Signatory Name &amp; Title</label>
+          <input data-sig-name="${idx}" value="${esc(sig.name)}" placeholder="Enter full name">
+        </div>
+      `;
+      grid.appendChild(card);
+
+      const canvas=card.querySelector('canvas');
+      const wrap=card.querySelector('.sig-canvas-wrap');
+      const dpr=window.devicePixelRatio||1;
+      const rect=wrap.getBoundingClientRect();
+      canvas.width=(rect.width||280)*dpr;
+      canvas.height=(rect.height||125)*dpr;
+      const ctx=canvas.getContext('2d');
+      ctx.scale(dpr,dpr);
+      ctx.lineWidth=2.1;
+      ctx.lineCap='round';
+      ctx.lineJoin='round';
+      ctx.strokeStyle='#0f2942';
+
+      if(sig.image){
+        const img=new Image();
+        img.onload=()=>ctx.drawImage(img,0,0,rect.width||280,rect.height||125);
+        img.src=sig.image;
+      }
+
+      let drawing=false;
+      const getPos=ev=>{
+        const r=canvas.getBoundingClientRect();
+        return {x: ev.clientX - r.left, y: ev.clientY - r.top};
+      };
+      canvas.addEventListener('pointerdown',ev=>{
+        drawing=true;
+        canvas.setPointerCapture(ev.pointerId);
+        const p=getPos(ev);
+        ctx.beginPath();ctx.moveTo(p.x,p.y);
+      });
+      canvas.addEventListener('pointermove',ev=>{
+        if(!drawing) return;
+        const p=getPos(ev);
+        ctx.lineTo(p.x,p.y);ctx.stroke();
+      });
+      const finishStroke=()=>{
+        if(!drawing) return;
+        drawing=false;
+        state.signatures[idx].image=canvas.toDataURL('image/png');
+        autoSaveQuiet();
+      };
+      canvas.addEventListener('pointerup',finishStroke);
+      canvas.addEventListener('pointercancel',finishStroke);
+    });
+  }
+
+  $('sigGrid').addEventListener('input',e=>{
+    if(e.target.dataset.sigName!==undefined){
+      state.signatures[Number(e.target.dataset.sigName)].name=e.target.value;
+      autoSaveQuiet();
+    }
+  });
+
+  $('sigGrid').addEventListener('click',e=>{
+    const btn=e.target.closest('[data-clear-sig]');
+    if(!btn) return;
+    const idx=Number(btn.dataset.clearSig);
+    state.signatures[idx].image='';
+    renderSignatures();autoSaveQuiet();
+  });
+
+  /* ---------------- Sidebar Stats ---------------- */
+  function updateSidebarStats(){
+    const pileCount=state.sites.reduce((acc,s)=>acc+s.piles.length,0);
+    $('navSiteCount').textContent=state.sites.length;
+    $('navPhotoCount').textContent=state.photos.length;
+    $('statSites').textContent=state.sites.length;
+    $('statPiles').textContent=pileCount;
+    $('navNcrCount').textContent=state.ncrs.length;
+    $('navChalCount').textContent=state.challenges.length;
+    $('navCsCount').textContent=state.customSections.length;
+    const openN=state.ncrs.filter(e=>e.status!=='Closed').length;
+    const openC=state.challenges.filter(e=>e.status!=='Resolved').length;
+    $('statNcr').textContent=openN;
+    $('ncrSummary').innerHTML=`<span class="mini-tag">Total: ${state.ncrs.length}</span><span class="mini-tag red">Open / active: ${openN}</span><span class="mini-tag green">Closed: ${state.ncrs.length-openN}</span>`;
+    $('chalSummary').innerHTML=`<span class="mini-tag">Total: ${state.challenges.length}</span><span class="mini-tag red">Unresolved: ${openC}</span><span class="mini-tag green">Resolved: ${state.challenges.length-openC}</span>`;
+    recalcProgressTotals();
+  }
+
+  /* ---------------- Report Preview Generator ---------------- */
+  function repTable(headers, rows){
+    if(!rows.length) return '<p><i>No records entered.</i></p>';
+    return `<table><thead><tr>${headers.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${esc(c)||'&mdash;'}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+  }
+  function repAttGrid(list){
+    const items=(list||[]).filter(a=>a.src);
+    if(!items.length) return '';
+    return `<div class="rep-photo-grid">${items.map((a,i)=>`
+      <div class="rep-photo-item">
+        <img src="${a.src}" alt="Attachment ${i+1}">
+        <p><b>Fig. ${i+1}:</b> ${esc(a.caption||'Attachment')}<br>
+        <b>Ref:</b> ${esc(a.reference||'—')} &middot; <b>Date:</b> ${esc(a.date||'—')}</p>
+      </div>`).join('')}</div>`;
+  }
+  const dv=v=>esc(v)||'&mdash;';
+  const dbr=v=>escbr(v)||'&mdash;';
+  function kvRows(pairs){
+    let h='';
+    for(let i=0;i<pairs.length;i+=2){
+      const a=pairs[i], b=pairs[i+1];
+      h+=`<tr><th>${a[0]}</th><td>${a[1]}</td>${b?`<th>${b[0]}</th><td>${b[1]}</td>`:'<th></th><td></td>'}</tr>`;
+    }
+    return h;
+  }
+  const kvFull=(l,v)=>`<tr><th>${l}</th><td colspan="3">${v}</td></tr>`;
+  const badgeHtml=s=>`<span class="badge ${statusCls(s)}" style="margin-left:0">${esc(s)||'—'}</span>`;
+
+  function repAttBlock(list){
+    const g=repAttGrid(list);
+    return g?`<h4>Image Attachments (${(list||[]).filter(a=>a.src).length})</h4>${g}`:'';
+  }
+
+  function buildCustomReport(startNum){
+    let out='', n=startNum;
+    state.customSections.forEach(s=>{
+      if(s.hidden||!s.appear) return;
+      ensureEntry(s);
+      out+=`<h2>${n}. ${esc(s.name)}</h2>`;
+      const ents=(s.repeatable?s.entries:s.entries.slice(0,1)).filter(e=>entryHasContent(s,e));
+      if(!ents.length){out+='<p><i>No records entered.</i></p>';n++;return;}
+      ents.forEach((e,i)=>{
+        out+=`<section class="rep-entry">`;
+        if(s.repeatable) out+=`<h3>${n}.${i+1} ${esc(s.name)} &ndash; Entry ${i+1}</h3>`;
+        const scalars=s.fields.filter(f=>!isArrType(f));
+        if(scalars.length){
+          out+=`<table><thead><tr><th>Field</th><th>Details</th></tr></thead><tbody>${scalars.map(f=>{
+            const v=fixVal(e,f);
+            const shown=f.type==='checkbox'?(v?'Yes':'No'):String(v);
+            return `<tr><td style="width:32%"><b>${esc(f.label)}</b></td><td>${escbr(shown)||'&mdash;'}</td></tr>`;
+          }).join('')}</tbody></table>`;
+        }
+        s.fields.filter(isArrType).forEach(f=>{
+          const v=fixVal(e,f);
+          if(f.type==='table'){
+            const rows=v.filter(r=>(r||[]).some(c=>String(c??'').trim()));
+            out+=`<h4>${esc(f.label)}</h4>`+repTable(tableCols(f),rows.map(r=>tableCols(f).map((_,k)=>(r||[])[k]??'')));
+          } else {
+            const g=repAttGrid(v);
+            out+=`<h4>${esc(f.label)}</h4>`+(g||'<p><i>No images attached.</i></p>');
+          }
+        });
+        out+=`</section>`;
+      });
+      n++;
+    });
+    return {html:out,next:n};
+  }
+
+  function buildPreview(){
+    const h=state.branding.logoHeight||58;
+    const align=state.branding.logoAlign||'split';
+    const cLogo=state.branding.companyLogo?`<img class="rep-logo" style="max-height:${h}px" src="${state.branding.companyLogo}" alt="Company Logo">`:'';
+    const clLogo=state.branding.clientLogo?`<img class="rep-logo" style="max-height:${h}px" src="${state.branding.clientLogo}" alt="Client Logo">`:'';
+
+    let logoHeaderHtml='';
+    if(cLogo || clLogo){
+      logoHeaderHtml=`<div class="rep-header ${align}">
+        ${cLogo?`<div>${cLogo}</div>`:''}
+        ${align==='center'?'<div style="font-weight:700;color:#123B5D;font-size:13px">IPMC FIELD INSPECTION &amp; DAILY PROGRESS REPORT</div>':''}
+        ${clLogo?`<div>${clLogo}</div>`:''}
+      </div>`;
+    }
+
+    const warnings=validateCustom();
+    const warnHtml=warnings.length?`<div class="warn-banner no-print"><b>Required custom fields are incomplete:</b><ul>${warnings.map(w=>`<li>${esc(w)}</li>`).join('')}</ul></div>`:'';
+
+    const siteLocationsSummary = state.sites.map(s=>s.name).filter(Boolean).join('; ');
+    let out=`${warnHtml}<div class="report-page">
+      ${logoHeaderHtml}
+      <div class="rep-banner-strip">
+        <span>IPMC | FIELD INSPECTION &amp; DAILY PROGRESS REPORT</span>
+        <span>DATE: ${esc(val('reportDate'))} ${esc(val('reportTime'))}</span>
+      </div>
+      <h1>SITE DAILY INSPECTION REPORT</h1>
+      <div class="proj-sub">${esc(val('projectName'))}</div>
+
+      ${repTable(['Field','Details'],[
+        ['Project', val('projectName')],
+        ['Client', val('client')],
+        ['Consultant', val('consultant')],
+        ['Contractor(s)', val('contractor')],
+        ['Document Type', val('docType')],
+        ['Work Order / RA', val('workOrder')],
+        ['Date & Time of Inspection', `${val('reportDate')} — ${val('reportTime')}`],
+        ['Zone(s)', val('zoneOverall')],
+        ['Site Locations', siteLocationsSummary],
+        ['Inspection Department', val('department')],
+        ['Description of Works', val('workDescription')],
+        ['Attachments', val('attachments')],
+        ['Reporting Engineer', `${val('engineer')} (${val('designation')})`]
+      ])}
+
+      <h2>1. CONTRACTOR WORK-FRONT INSPECTION DETAILS</h2>`;
+
+    state.sites.forEach((s,i)=>{
+      const issueImgs=s.issues.map((r,k)=>repAttGrid(r.images)?`<h4>Issue ${k+1} Attachments &ndash; ${esc(r.type)}</h4>${repAttGrid(r.images)}`:'').join('');
+      out+=`<section>
+        <h3>1.${i+1} ${esc(s.contractor)} &ndash; ${esc(s.name)}</h3>
+        <p><b>Zone:</b> ${esc(s.zone||'—')} &nbsp;|&nbsp; <b>Location:</b> ${esc(s.location||'—')}</p>
+        <p><b>Activities executed:</b> ${esc(s.activity||'—')}</p>
+        <p><b>Inspection observations:</b> ${esc(s.observations||'—')}</p>
+
+        <h4>Reinforcement Cage Configuration</h4>
+        ${repTable(['Cage Section','Length','Main Bars','Stiffener Bars','Spiral Bars / Spacing','Other Details'], s.cages.map(r=>[r.section,r.length,r.main,r.stiffener,r.spiral,r.details]))}
+        ${s.cageNotes?`<p><i>${esc(s.cageNotes)}</i></p>`:''}
+
+        <h4>Equipment Deployment</h4>
+        ${repTable(['Equipment','Quantity','Working / Status','Remarks / Breakdown'], s.equipment.map(r=>[r.name,r.qty,r.working,r.remarks]))}
+
+        <h4>Personnel Deployment</h4>
+        ${repTable(['Personnel Category','Quantity','Skill Classification','Remarks'], s.personnel.map(r=>[r.category,r.qty,r.classification,r.remarks]))}
+
+        <h4>Individual Pile Log</h4>
+        ${repTable(['Pile No.','Method','Diameter (mm)','Depth (m)','Status','Remarks'], s.piles.map(r=>[r.pile,r.method,r.diameter,r.depth,r.status,r.remarks]))}
+
+        <h4>Delays, Issues &amp; Corrective Actions</h4>
+        ${repTable(['Type','Date','Description','Impact','Duration','Corrective Action','Status'], s.issues.map(r=>[r.type,r.date,r.description,r.impact,r.duration,r.action,r.status]))}
+        ${issueImgs}
+
+        <h4>Next Actions &amp; Support Required</h4>
+        ${repTable(['Item','Details'],[['Planned next-day activities',s.next],['Support required / pending',s.support]])}
+      </section>`;
+    });
+
+    out+=`<h2>2. PROJECT PROGRESS TRACKING</h2>
+      ${repTable(['Site / Area','Work Package','Unit','Planned Total','Completed Today','Cumulative Completed','Remaining','Progress'],
+        state.progress.map(r=>{
+          const p=Number(r.planned)||0, c=Number(r.cumulative)||0;
+          return [r.site,r.work,r.unit,r.planned,r.daily,r.cumulative,Math.max(0,p-c),p>0?(c/p*100).toFixed(1)+'%':'—'];
+        })
+      )}
+      <p><b>Overall Summary:</b> ${$('sumDone').textContent} of ${$('sumPlanned').textContent} (${$('sumPercent').textContent}) completed.</p>
+
+      <h2>3. HSE SUMMARY</h2>
+      <p><b>Incident Status:</b> ${esc(val('hseStatus'))} &nbsp;&middot;&nbsp; <b>Incident Count:</b> ${esc(val('hseCount')||'0')}</p>
+      <p>${esc(val('hseDetails')||'No further HSE details provided.')}</p>
+
+      <h2>4. NON-CONFORMANCE REPORTS (NCR)</h2>`;
+
+    if(state.ncrs.length){
+      const openN=state.ncrs.filter(e=>e.status!=='Closed').length;
+      out+=`<p><b>Total NCRs:</b> ${state.ncrs.length} &nbsp;&middot;&nbsp; <b>Open / active:</b> ${openN} &nbsp;&middot;&nbsp; <b>Closed:</b> ${state.ncrs.length-openN}</p>`;
+      state.ncrs.forEach((e,i)=>{
+        out+=`<section class="rep-entry">
+          <h3>4.${i+1} ${esc(e.number||'NCR')}</h3>
+          <table class="rep-kv"><tbody>
+            ${kvRows([['NCR No.',dv(e.number)],['Date Issued',dv(e.date)],['Responsible Party',dv(e.party)],['Location',dv(e.location)],['Status',badgeHtml(e.status)],['Target Closure',dv(e.target)]])}
+            ${kvFull('Description',dbr(e.description))}
+            ${kvFull('Corrective Action',dbr(e.action))}
+          </tbody></table>
+          ${repAttBlock(e.images)}
+        </section>`;
+      });
+    } else out+='<p><i>No NCRs recorded for this reporting period.</i></p>';
+
+    out+=`<h2>5. CHALLENGES AND CONSTRAINTS</h2>`;
+    if(state.challenges.length){
+      const openC=state.challenges.filter(e=>e.status!=='Resolved').length;
+      out+=`<p><b>Total challenges:</b> ${state.challenges.length} &nbsp;&middot;&nbsp; <b>Unresolved:</b> ${openC} &nbsp;&middot;&nbsp; <b>Resolved:</b> ${state.challenges.length-openC}</p>`;
+      state.challenges.forEach((e,i)=>{
+        out+=`<section class="rep-entry">
+          <h3>5.${i+1} ${esc(e.title||'Challenge')}</h3>
+          <table class="rep-kv"><tbody>
+            ${kvRows([['Location',dv(e.location)],['Responsible Party',dv(e.party)],['Status',badgeHtml(e.status)],['Target Resolution',dv(e.target)]])}
+            ${kvFull('Description',dbr(e.description))}
+            ${kvFull('Impact on Work',dbr(e.impact))}
+            ${kvFull('Required Action',dbr(e.action))}
+          </tbody></table>
+          ${repAttBlock(e.images)}
+        </section>`;
+      });
+    } else out+='<p><i>No challenges or constraints recorded for this reporting period.</i></p>';
+
+    const custom=buildCustomReport(6);
+    out+=custom.html;
+    let n=custom.next;
+
+    out+=`<h2>${n}. SUPPORTING SITE PHOTOGRAPHS</h2>`;
+    n++;
+
+    const attachedPhotos=state.photos.filter(p=>p.src);
+    if(attachedPhotos.length){
+      out+=`<div class="rep-photo-grid">` + attachedPhotos.map((p,idx)=>`
+        <div class="rep-photo-item">
+          <img src="${p.src}" alt="Site Photo ${idx+1}">
+          <p><b>Photo ${idx+1}:</b> ${esc(p.caption||'Site inspection photograph')}<br>
+          <b>Site:</b> ${esc(p.site||'—')} &middot; <b>Ref:</b> ${esc(p.reference||'—')}</p>
+        </div>`).join('') + `</div>`;
+    } else {
+      out+=`<p><i>No site photographs attached yet. Upload images in Section 08 to display them here.</i></p>`;
+    }
+
+    out+=`<h2>${n}. REPORT SIGN-OFF</h2>
+      <table><thead><tr>${state.signatures.map(sig=>`<th>${esc(sig.role)}</th>`).join('')}</tr></thead>
+      <tbody><tr>${state.signatures.map(sig=>`<td style="text-align:center;min-height:90px;vertical-align:bottom">
+        ${sig.image?`<img class="rep-sig-img" src="${sig.image}" alt="Signature">`:'<div style="height:54px"></div>'}
+        <div style="border-top:1px solid #94a3b8;padding-top:4px;font-weight:700">${esc(sig.name||'________________________')}</div>
+      </td>`).join('')}</tr></tbody></table>
+      <div class="rep-footer">${esc(val('projectName'))} &nbsp;|&nbsp; Controlled Site Reporting Document</div>
+    </div>`;
+
+    $('reportPreview').innerHTML=out;
+  }
+
+  function warnIfIncomplete(){
+    const m=validateCustom();
+    if(m.length) toast(m.length+' required custom field(s) incomplete – see warning in preview','warn');
+  }
+  $('btnPreview').addEventListener('click',()=>go('previewPanel'));
+  $('btnRefreshPreview').addEventListener('click',()=>{buildPreview();toast('Preview refreshed','success');});
+  $('btnPrint').addEventListener('click',()=>{go('previewPanel');warnIfIncomplete();setTimeout(()=>window.print(),250);});
+  $('btnPrintFromPreview').addEventListener('click',()=>{buildPreview();warnIfIncomplete();window.print();});
+
+  /* ---------------- CSV Log Exports ---------------- */
+  function csvCell(v){
+    const s=String(v??'').replace(/\r?\n/g,' ');
+    return /[",]/.test(s) ? `"${s.replace(/"/g,'""')}"` : s;
+  }
+  function downloadBlob(filename, content, mime){
+    const blob=new Blob([content],{type:mime});
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a');
+    a.href=url; a.download=filename;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+  }
+
+  function exportCSV(kind){
+    const date=val('reportDate')||'report';
+    let rows=[];
+    if(kind==='piles'){
+      rows.push(['Report Date','Contractor','Site / Work-Front','Zone','Pile No.','Method','Diameter (mm)','Depth (m)','Status','Remarks']);
+      state.sites.forEach(s=>s.piles.forEach(p=>rows.push([date,s.contractor,s.name,s.zone,p.pile,p.method,p.diameter,p.depth,p.status,p.remarks])));
+    } else if(kind==='equipment'){
+      rows.push(['Report Date','Contractor','Site / Work-Front','Zone','Equipment','Quantity','Working / Status','Remarks']);
+      state.sites.forEach(s=>s.equipment.forEach(eq=>rows.push([date,s.contractor,s.name,s.zone,eq.name,eq.qty,eq.working,eq.remarks])));
+    } else if(kind==='personnel'){
+      rows.push(['Report Date','Contractor','Site / Work-Front','Zone','Personnel Category','Quantity','Skill Classification','Remarks']);
+      state.sites.forEach(s=>s.personnel.forEach(per=>rows.push([date,s.contractor,s.name,s.zone,per.category,per.qty,per.classification,per.remarks])));
+    } else if(kind==='issues'){
+      rows.push(['Report Date','Contractor','Site / Work-Front','Issue Type','Date Observed','Duration','Description','Impact','Corrective Action','Status','Images']);
+      state.sites.forEach(s=>s.issues.forEach(iss=>rows.push([date,s.contractor,s.name,iss.type,iss.date,iss.duration,iss.description,iss.impact,iss.action,iss.status,(iss.images||[]).length])));
+    } else if(kind==='ncr'){
+      rows.push(['Report Date','NCR No.','Date Issued','Responsible Party','Location','Description','Corrective Action','Status','Target Closure','Images']);
+      state.ncrs.forEach(n=>rows.push([date,n.number,n.date,n.party,n.location,n.description,n.action,n.status,n.target,n.images.length]));
+    } else if(kind==='challenges'){
+      rows.push(['Report Date','Title','Location','Description','Impact on Work','Responsible Party','Required Action','Target Resolution','Status','Images']);
+      state.challenges.forEach(c=>rows.push([date,c.title,c.location,c.description,c.impact,c.party,c.action,c.target,c.status,c.images.length]));
+    } else if(kind==='progress'){
+      rows.push(['Report Date','Site / Area','Work Package','Unit','Planned Total','Completed Today','Cumulative Completed','Remaining','Progress %']);
+      state.progress.forEach(r=>{
+        const p=Number(r.planned)||0, c=Number(r.cumulative)||0;
+        rows.push([date,r.site,r.work,r.unit,r.planned,r.daily,r.cumulative,Math.max(0,p-c),p>0?(c/p*100).toFixed(1)+'%':'0%']);
+      });
+    } else if(kind==='all'){
+      rows.push(['Section','Report Date','Contractor','Site / Work-Front','Item / Pile / Equipment','Metric 1','Metric 2','Status / Classification','Remarks / Description']);
+      state.sites.forEach(s=>{
+        s.piles.forEach(p=>rows.push(['Pile Log',date,s.contractor,s.name,p.pile,p.diameter+'mm',p.depth+'m',p.status,p.remarks]));
+        s.equipment.forEach(eq=>rows.push(['Equipment',date,s.contractor,s.name,eq.name,eq.qty,eq.working,'',eq.remarks]));
+        s.personnel.forEach(per=>rows.push(['Personnel',date,s.contractor,s.name,per.category,per.qty,'',per.classification,per.remarks]));
+        s.issues.forEach(iss=>rows.push(['Issue/Delay',date,s.contractor,s.name,iss.type,iss.date,iss.duration,iss.status,iss.description]));
+      });
+      state.ncrs.forEach(n=>rows.push(['NCR',date,n.party,n.location,n.number,n.date,n.target,n.status,n.description]));
+      state.challenges.forEach(c=>rows.push(['Challenge',date,c.party,c.location,c.title,'',c.target,c.status,c.description]));
+      state.progress.forEach(r=>rows.push(['Progress',date,'',r.site,r.work,r.daily,r.cumulative,r.planned,r.unit]));
+    }
+
+    if(rows.length<=1){toast('No records in that table to export yet','warn');return;}
+    const csv='\uFEFF'+rows.map(r=>r.map(csvCell).join(',')).join('\r\n');
+    downloadBlob(`IPMC_${kind}_${date}.csv`, csv, 'text/csv;charset=utf-8;');
+    toast(`Exported ${kind.toUpperCase()} CSV (${rows.length-1} rows)`,'success');
+  }
+
+  $('btnCsvMenu').addEventListener('click',e=>{
+    e.stopPropagation();
+    $('csvMenu').classList.toggle('open');
+  });
+  document.addEventListener('click',()=>$('csvMenu').classList.remove('open'));
+  $('csvMenu').addEventListener('click',e=>{
+    const item=e.target.closest('[data-csv]');
+    if(item){exportCSV(item.dataset.csv);$('csvMenu').classList.remove('open');}
+  });
+
+  /* ---------------- JSON Snapshot, Draft & Carry-Forward ---------------- */
+  const PROJECT_IDS=['projectName','client','consultant','contractor','docType','workOrder','reportDate','reportTime','zoneOverall','department','attachments','engineer','designation','workDescription','hseStatus','hseCount','hseDetails'];
+
+  function createSnapshot(){
+    const project={};
+    PROJECT_IDS.forEach(id=>project[id]=val(id));
+    return {
+      version: 4,
+      exportedAt: new Date().toISOString(),
+      project,
+      branding: state.branding,
+      sites: state.sites,
+      progress: state.progress,
+      photos: state.photos,
+      ncrs: state.ncrs,
+      challenges: state.challenges,
+      customSections: state.customSections,
+      signatures: state.signatures
+    };
+  }
+
+  function renderAll(){
+    renderLogoDropzones();
+    renderSites();
+    renderProgress();
+    renderPhotos();
+    renderSignatures();
+    renderColl('ncrs');
+    renderColl('challenges');
+    renderCustomAll();
+  }
+
+  function applySnapshot(d){
+    if(d.project){
+      Object.entries(d.project).forEach(([k,v])=>{if($(k)) $(k).value=v;});
+    }
+    if(d.branding){
+      state.branding={...state.branding, ...d.branding};
+    }
+    state.sites=(d.sites||[]).map(createSiteObj);
+    state.progress=(d.progress||[]).map(p=>({...p}));
+    state.photos=(d.photos||[]).map(ph=>({...ph}));
+    state.ncrs=(d.ncrs||[]).map(e=>normEntry('ncrs',e));
+    state.challenges=(d.challenges||[]).map(e=>normEntry('challenges',e));
+    state.customSections=(d.customSections||[]).map(normCS);
+    if(Array.isArray(d.signatures) && d.signatures.length){
+      state.signatures=d.signatures.map(s=>({...s}));
+    }
+    renderAll();
+  }
+
+  function autoSaveQuiet(){
+    syncTemplates();
+    try{
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(createSnapshot()));
+      $('draftStatusPill').textContent='DRAFT SAVED '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+    }catch(e){
+      $('draftStatusPill').textContent='STORAGE FULL — EXPORT JSON';
+    }
+  }
+
+  PROJECT_IDS.forEach(id=>{
+    const el=$(id);
+    if(el){
+      el.addEventListener('input',()=>{
+        if(id==='engineer' && state.signatures[2]){
+          state.signatures[2].name=el.value;
+        }
+        autoSaveQuiet();
+      });
+    }
+  });
+
+  $('btnSaveDraft').addEventListener('click',()=>{
+    syncTemplates();
+    try{
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(createSnapshot()));
+      toast('Draft saved in browser storage','success');
+      $('draftStatusPill').textContent='DRAFT SAVED '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+    }catch(e){
+      toast('Browser storage limit reached — use Export JSON (images make drafts large)','warn');
+    }
+  });
+
+  $('btnExportJSON').addEventListener('click',()=>{
+    const date=val('reportDate')||'draft';
+    downloadBlob(`IPMC_Report_${date}.json`, JSON.stringify(createSnapshot(),null,2), 'application/json');
+    toast('Full project JSON exported','success');
+  });
+
+  $('btnImportJSON').addEventListener('click',()=>$('importFile').click());
+  $('importFile').addEventListener('change',e=>{
+    const f=e.target.files?.[0]; if(!f) return;
+    const r=new FileReader();
+    r.onload=()=>{
+      try{
+        applySnapshot(JSON.parse(r.result));
+        autoSaveQuiet();
+        toast('Full report data imported','success');
+      }catch(err){toast('Invalid JSON file','warn');}
+    };
+    r.readAsText(f);
+    e.target.value='';
+  });
+
+  /* Carry Forward Workflow */
+  $('btnCarryForward').addEventListener('click',()=>$('carryForwardFile').click());
+  $('carryForwardFile').addEventListener('change',e=>{
+    const f=e.target.files?.[0]; if(!f) return;
+    const r=new FileReader();
+    r.onload=()=>{
+      try{
+        const parsed=JSON.parse(r.result);
+        pendingCarryData=parsed;
+        $('cfSourceDate').textContent=parsed.project?.reportDate || 'previous report';
+        $('cfNewDate').value=new Date().toISOString().slice(0,10);
+        $('carryModal').classList.add('open');
+      }catch(err){toast('Could not read JSON file','warn');}
+    };
+    r.readAsText(f);
+    e.target.value='';
+  });
+
+  $('btnCancelCarry').addEventListener('click',()=>{$('carryModal').classList.remove('open');pendingCarryData=null;});
+  $('btnApplyCarry').addEventListener('click',()=>{
+    if(!pendingCarryData) return;
+    const d=pendingCarryData;
+    const keepProj=$('cfProject').checked;
+    const keepSites=$('cfSites').checked;
+    const keepProg=$('cfProgress').checked;
+    const keepOpen=$('cfOpen').checked;
+    const keepCustom=$('cfCustom').checked;
+    const clearDaily=$('cfClearDaily').checked;
+    const newDate=$('cfNewDate').value;
+
+    if(keepProj){
+      if(d.project){
+        Object.entries(d.project).forEach(([k,v])=>{if($(k)) $(k).value=v;});
+      }
+      if(d.branding) state.branding={...state.branding, ...d.branding};
+    }
+    if(newDate && $('reportDate')) $('reportDate').value=newDate;
+
+    if(keepSites && Array.isArray(d.sites)){
+      state.sites=d.sites.map(s=>createSiteObj({
+        ...s,
+        activity: clearDaily ? '' : s.activity,
+        observations: clearDaily ? '' : s.observations,
+        piles: clearDaily ? [] : s.piles,
+        issues: clearDaily ? [] : s.issues
+      }));
+    }
+
+    if(keepProg && Array.isArray(d.progress)){
+      state.progress=d.progress.map(p=>({
+        ...p,
+        daily: clearDaily ? '' : p.daily
+      }));
+    }
+
+    if(keepOpen){
+      state.ncrs=(d.ncrs||[]).filter(e=>e.status!=='Closed').map(e=>normEntry('ncrs',e));
+      state.challenges=(d.challenges||[]).filter(e=>e.status!=='Resolved').map(e=>normEntry('challenges',e));
+      if(clearDaily){
+        state.ncrs.forEach(e=>e.images=[]);
+        state.challenges.forEach(e=>e.images=[]);
+      }
+    } else if(clearDaily){
+      state.ncrs=[];state.challenges=[];
+    }
+
+    if(keepCustom && Array.isArray(d.customSections)){
+      state.customSections=d.customSections.map(normCS);
+    }
+    if(clearDaily) state.customSections.forEach(s=>s.entries=[]);
+    mergeTemplates();
+
+    if(clearDaily){
+      state.photos=[];
+      state.signatures=state.signatures.map(sig=>({...sig, image:''}));
+      $('hseStatus').value='No incident reported';
+      $('hseCount').value='0';
+    }
+
+    $('carryModal').classList.remove('open');
+    pendingCarryData=null;
+    renderAll();
+    autoSaveQuiet();
+    toast('Carried forward previous report setup for '+newDate,'success');
+  });
+
+  $('btnReset').addEventListener('click',()=>{
+    askConfirm('Clear All Report Data','Reset the entire form and clear the saved browser draft? Custom sections marked "Save for future reports" will remain available. Export JSON first if you need a backup.',()=>{
+      localStorage.removeItem(STORAGE_KEY);
+      location.reload();
+    });
+  });
+
+  /* ---------------- Pre-loaded 08/12/2026 Report Seed ---------------- */
+  function seedInitialReport(){
+    state.sites = [
+      createSiteObj({
+        contractor: 'ONSHORE INFRA FZCO',
+        name: 'OFFSITE PIPERACK TRAIN 3 & 4 (AREA F6)',
+        zone: 'Train 3 & 4',
+        location: 'Offsite Piperack Area F6 / F3',
+        activity: 'Reinforcement cage details and arrangement remained unchanged. 5 piles completed as at 08/12/2026, with pile 005 and 001 ongoing at piperack F3 area 8/12/2026.',
+        observations: 'Cage fabrication and lowering checked against approved drawings. Batch concrete delay noted due to plant maintenance.',
+        cageNotes: 'Steel designation recorded: REAL TMT / AFL. Cage lowering sequence: bottom cage (9.425 m), followed by two middle cages (12 m each), and finally the top cage (12 m). Total laps: 3.',
+        cages: [
+          {section:'Bottom',length:'9.425 m',main:'25 mm - 8 No.',stiffener:'16 mm - 6 No.',spiral:'12 mm - 512 No. @ 200 mm c/c plus 1 extra after lapping',details:'600 mm pile dia.; lap 1.5 m; stiffener lap 200 mm; stiffener dia. 400 mm; U-bar Y16 lifting hooks 250x150x250 mm - 2 No.'},
+          {section:'Middle',length:'12.0 m',main:'25 mm - 8 No.',stiffener:'16 mm - 7 No.',spiral:'12 mm - 512 No. @ 200 mm c/c; plus 1 extra after lapping',details:'600 mm pile dia.; lap 1.5 m; stiffener lap 250 mm; stiffener dia. 400 mm.'},
+          {section:'Top',length:'12.0 m',main:'25 mm - 12 No.',stiffener:'16 mm - 7 No.',spiral:'12 mm - 512 No. @ 200 mm c/c',details:'600 mm pile dia.; stiffener dia. 400 mm; stiffener lap 250 mm.'}
+        ],
+        equipment: [
+          {name:'Rig',qty:'4',working:'3 working',remarks:'1 breakdown'},
+          {name:'Excavator',qty:'2',working:'2 working',remarks:''},
+          {name:'Crawler crane',qty:'2',working:'2 working',remarks:''},
+          {name:'Concrete boom placer',qty:'1',working:'Working',remarks:''}
+        ],
+        personnel: [
+          {category:'Operators',qty:'6',classification:'Skilled',remarks:''},
+          {category:'Steel fitters / benders',qty:'4',classification:'Skilled',remarks:''},
+          {category:'Site workers / Labourers',qty:'13',classification:'Unskilled',remarks:''},
+          {category:'Supervisors / engineers',qty:'2',classification:'Skilled',remarks:''},
+          {category:'Surveyor',qty:'',classification:'Skilled',remarks:'Not stated'}
+        ],
+        piles: [
+          {pile:'005',method:'Bored',diameter:'600',depth:'',status:'Ongoing',remarks:'Piperack F3 area 8/12/2026'},
+          {pile:'001',method:'Bored',diameter:'600',depth:'',status:'Ongoing',remarks:'Piperack F3 area 8/12/2026'}
+        ],
+        issues: [
+          {type:'Batch concrete delay',date:'2026-12-08',description:'Delay due to batch concrete delay caused by batching plant maintenance.',impact:'Slowed concrete pouring cycle',duration:'',action:'Coordinate with batch plant maintenance team for priority concrete dispatch',status:'Open'}
+        ],
+        next: 'Continue installation and completion of additional bored piles.',
+        support: 'Provide additional standby project vehicles.'
+      }),
+      createSiteObj({
+        contractor: 'ONSHORE INFRA FZCO',
+        name: 'AMMONIA TRAIN 3',
+        zone: 'Train 3',
+        location: 'Ammonia Unit Train 3',
+        activity: 'Reinforcement cage details and arrangement remained unchanged. Piles 293 & 304 completed as at 08/12/2026, with piles 332 and 329 ongoing 8/12/2026.',
+        observations: '160 of 274 bored piles completed to date at Ammonia Train 3.',
+        cages: [
+          {section:'Bottom',length:'10.425 m',main:'25 mm - 8 No.',stiffener:'16 mm - 5 No.',spiral:'12 mm - 10 No. @ 200 mm c/c; plus 2 extra after lapping',details:'1000 mm pile dia.; lap 1.5 m; stiffener lap 250 mm; U-bar lifting hooks 250x300x250 mm - 2 No.'},
+          {section:'Middle',length:'12.0 m',main:'25 mm - 8 No.',stiffener:'16 mm - 5 No.',spiral:'12 mm - 11 No. @ 200 mm c/c; plus 2 extra after lapping',details:'1000 mm pile dia.; lap 1.5 m; stiffener lap 250 mm.'},
+          {section:'Top',length:'12.0 m',main:'25 mm - 16 No.',stiffener:'25 mm at both ends; 20 mm - 4 No. at middle',spiral:'12 mm - 12 No. @ 200 mm c/c',details:'1000 mm pile dia.; lap 1.5 m; stiffener lap 250 mm.'}
+        ],
+        equipment: [
+          {name:'Rig',qty:'4',working:'4 working',remarks:''},
+          {name:'Concrete mixer',qty:'',working:'Not stated',remarks:'Quantity not stated'},
+          {name:'Crawler crane',qty:'5',working:'5 working',remarks:''},
+          {name:'Concrete boom placer',qty:'1',working:'Working',remarks:''},
+          {name:'Vibro hammer',qty:'1',working:'Working',remarks:''},
+          {name:'Excavator',qty:'3',working:'2 working',remarks:'1 breakdown'}
+        ],
+        personnel: [
+          {category:'Operators',qty:'13',classification:'Skilled',remarks:''},
+          {category:'Steel fitters / benders',qty:'4',classification:'Skilled',remarks:''},
+          {category:'Site workers / Labourers',qty:'24',classification:'Unskilled',remarks:''},
+          {category:'Supervisors / Engineers',qty:'2',classification:'Skilled',remarks:''},
+          {category:'Surveyor',qty:'2',classification:'Skilled',remarks:''}
+        ],
+        piles: [
+          {pile:'293',method:'Bored',diameter:'1000',depth:'',status:'Completed',remarks:'Completed as at 08/12/2026'},
+          {pile:'304',method:'Bored',diameter:'1000',depth:'',status:'Completed',remarks:'Completed as at 08/12/2026'},
+          {pile:'332',method:'Bored',diameter:'1000',depth:'',status:'Ongoing',remarks:'Ongoing 8/12/2026'},
+          {pile:'329',method:'Bored',diameter:'1000',depth:'',status:'Ongoing',remarks:'Ongoing 8/12/2026'}
+        ],
+        issues: [
+          {type:'Logistics / transport constraint',date:'2026-12-08',description:'Additional standby project vehicles are required; the single available vehicle is insufficient.',impact:'Delays site movement across work fronts',duration:'Ongoing',action:'Mobilize additional standby project vehicles',status:'Open'}
+        ],
+        next: 'Continue installation and completion of additional bored piles.',
+        support: 'Provide additional standby project vehicles.'
+      }),
+      createSiteObj({
+        contractor: 'ONSHORE INFRA FZCO',
+        name: 'UREA AREA',
+        zone: 'Train 3',
+        location: 'Urea Area Train 3',
+        activity: 'Urea piling work remained on hold following collapse of pile P144. Reported difficulties included tree shrubs in the soil, casing bending and higher diesel consumption per pile.',
+        observations: '3 of 150 bored piles completed to date at the Urea Area. Work on hold pending resolution of P144 rebore requirement.',
+        cages: [
+          {section:'Bottom',length:'10.425 m',main:'25 mm - 8 No.',stiffener:'16 mm - 5 No.',spiral:'12 mm - 10 No. @ 200 mm c/c; plus 2 extra after lapping',details:'1000 mm pile dia.; lap 1.5 m; stiffener lap 250 mm; U-bar lifting hooks 250x300x250 mm - 2 No.'},
+          {section:'Middle',length:'12.0 m',main:'25 mm - 8 No.',stiffener:'16 mm - 5 No.',spiral:'12 mm - 11 No. @ 200 mm c/c; plus 2 extra after lapping',details:'1000 mm pile dia.; lap 1.5 m; stiffener lap 250 mm.'},
+          {section:'Top',length:'12.0 m',main:'25 mm - 16 No.',stiffener:'25 mm at both ends; 20 mm - 4 No. at middle',spiral:'12 mm - 12 No. @ 200 mm c/c',details:'1000 mm pile dia.; lap 1.5 m; stiffener lap 250 mm.'}
+        ],
+        equipment: [
+          {name:'Rig',qty:'',working:'Not stated',remarks:'On hold'},
+          {name:'Concrete mixer',qty:'',working:'Not stated',remarks:''},
+          {name:'Crawler crane',qty:'',working:'Not stated',remarks:''},
+          {name:'Concrete boom placer',qty:'',working:'Not stated',remarks:''},
+          {name:'Vibro hammer',qty:'',working:'Not stated',remarks:''}
+        ],
+        personnel: [
+          {category:'Operators',qty:'',classification:'Skilled',remarks:'Not stated'},
+          {category:'Steel fitters / Benders',qty:'',classification:'Skilled',remarks:'Not stated'},
+          {category:'Site workers / Labourers',qty:'',classification:'Unskilled',remarks:'Not stated'},
+          {category:'Supervisors / Engineers',qty:'',classification:'Skilled',remarks:'Not stated'},
+          {category:'Surveyor',qty:'',classification:'Skilled',remarks:'Not stated'}
+        ],
+        piles: [
+          {pile:'P144',method:'Bored',diameter:'1000',depth:'',status:'Rebore required',remarks:'Collapsed; piling work on hold'}
+        ],
+        issues: [
+          {type:'Subsurface obstruction & pile collapse',date:'2026-12-08',description:'Piling work on hold following collapse of P144 and rebore requirement; tree shrubs in soil, casing bending and increased diesel consumption reported.',impact:'Work front on hold',duration:'Ongoing',action:'Clear subsurface shrubs/obstructions and execute rebore procedure for P144',status:'Open'}
+        ],
+        next: 'Continue installation and completion of additional bored piles, subject to resolution of the reported hold.',
+        support: 'Additional standby project vehicles requested.'
+      }),
+      createSiteObj({
+        contractor: 'TECON FZE',
+        name: 'AMMONIA UNIT 411, TRAIN 4',
+        zone: 'Train 4',
+        location: 'Ammonia Unit 411, Train 4',
+        activity: 'Few rigs available for work at TECON making progress slow. Due to rough and inaccessible ground, a bulldozer, excavator and loading trucks continued grading and preparing the work area. Pile no. 300 was achieved today 8/12/2026 with pile no. 302 ongoing with boring process.',
+        observations: '191 bored piles completed to date at Ammonia Unit 411. Ground access preparation ongoing.',
+        cages: [
+          {section:'Bottom',length:'10.425 m',main:'25 mm - 8 No.',stiffener:'16 mm - 5 No.',spiral:'12 mm - 11 No. @ 200 mm c/c plus 2 extra after lapping',details:'1000 mm pile dia.; lap 1.5 m; stiffener lap 250 mm.'},
+          {section:'Middle',length:'12.0 m',main:'25 mm - 8 No.',stiffener:'16 mm - 5 No.',spiral:'12 mm - 13 No. @ 200 mm c/c; plus 2 extra after lapping',details:'1000 mm pile dia.; lap 1.5 m; stiffener lap 250 mm.'},
+          {section:'Top',length:'12.0 m',main:'25 mm - 16 No.',stiffener:'25 mm at both ends; 20 mm - 4 No. at middle',spiral:'12 mm - 11 No. @ 200 mm c/c',details:'1000 mm pile dia.; lap 1.5 m; stiffener lap 250 mm.'}
+        ],
+        equipment: [
+          {name:'Rig',qty:'2',working:'1 working',remarks:'1 parked'},
+          {name:'Concrete mixer',qty:'',working:'Working',remarks:'Quantity not stated'},
+          {name:'Crawler crane',qty:'2',working:'1 working',remarks:'1 parked'},
+          {name:'Concrete boom placer',qty:'1',working:'Working',remarks:''},
+          {name:'Excavator',qty:'2',working:'2 working',remarks:''},
+          {name:'Bulldozer',qty:'1',working:'Working',remarks:''}
+        ],
+        personnel: [
+          {category:'Operators',qty:'6',classification:'Skilled',remarks:''},
+          {category:'Steel fitters / Benders',qty:'16',classification:'Skilled',remarks:''},
+          {category:'Site workers / Labourers',qty:'10',classification:'Unskilled',remarks:''},
+          {category:'Supervisors / Engineers',qty:'2',classification:'Skilled',remarks:''},
+          {category:'Surveyor',qty:'4',classification:'Skilled',remarks:''}
+        ],
+        piles: [
+          {pile:'300',method:'Bored',diameter:'1000',depth:'44.40',status:'Completed',remarks:'Achieved today 8/12/2026'},
+          {pile:'302',method:'Bored',diameter:'1000',depth:'',status:'Ongoing',remarks:'Ongoing with boring process'}
+        ],
+        issues: [
+          {type:'Access & concrete batching delay',date:'2026-12-08',description:'Rough ground made access difficult (being resolved via grading); insufficient standby project vehicles; delay to batch concrete.',impact:'Slowed rig mobilization and concreting',duration:'Ongoing',action:'Continue grading work area and provide standby vehicles',status:'In progress'}
+        ],
+        next: 'Continue installation and completion of additional bored piles at Ammonia Unit 411.',
+        support: 'Provide additional standby project vehicles.'
+      })
+    ];
+
+    state.progress = [
+      {site:'Offsite Piperack Train 3 & 4 (Area F6)',work:'Bored piling works (600 mm dia.)',unit:'piles',planned:'',daily:'2',cumulative:'5'},
+      {site:'Ammonia Train 3 (ONSHORE)',work:'Bored piling works (1000 mm dia.)',unit:'piles',planned:'274',daily:'2',cumulative:'160'},
+      {site:'Urea Area Train 3 (ONSHORE)',work:'Bored piling works (1000 mm dia.)',unit:'piles',planned:'150',daily:'0',cumulative:'3'},
+      {site:'Ammonia Unit 411, Train 4 (TECON)',work:'Bored piling works (1000 mm dia.)',unit:'piles',planned:'',daily:'1',cumulative:'191'}
+    ];
+
+    state.photos = [
+      {src:'',caption:'Bored pile boring in progress monitored depth of Pile 300 AMMONIA T-4 by TECON.',site:'Ammonia Unit 411, Train 4 (TECON)',reference:'Pile 300 (44.40 m)'},
+      {src:'',caption:'PUNCHING OF CASING COMPLETED at Ammonia Train F6 (Offsite Piperack) by ONSHORE.',site:'Offsite Piperack Train 3 & 4 (Area F6)',reference:'XCMG XR240E Rig'},
+      {src:'',caption:'Transferring of cage reinforcement at the ONSHORE site to Pipe rack F6 - Ammonia Train 3.',site:'Pipe rack F6 - Ammonia Train 3',reference:'Rebar cage transfer'},
+      {src:'',caption:'Cage fabrication in progress at Onshore Ammonia Train 3.',site:'Ammonia Train 3 (ONSHORE)',reference:'Cage yard'},
+      {src:'',caption:'Cage fabrication at the TECON cage fabrication site - Ammonia Train 4.',site:'Ammonia Train 4 (TECON)',reference:'TECON cage yard'}
+    ];
+  }
+
+  /* ---------------- Boot ---------------- */
+  let loadedFromStorage=false;
+  try{
+    const raw=localStorage.getItem(STORAGE_KEY);
+    if(raw){
+      applySnapshot(JSON.parse(raw));
+      loadedFromStorage=true;
+    }
+  }catch(e){}
+
+  if(!loadedFromStorage){
+    seedInitialReport();
+    mergeTemplates();
+    renderAll();
+  }
+})();
+</script>
+
+<datalist id="contractorPresets">
+  <option value="ONSHORE INFRA FZCO">
+  <option value="TECON FZE">
+  <option value="ONSHORE / TECON">
+</datalist>
+<datalist id="cageSectionPresets">
+  <option value="Bottom">
+  <option value="Middle">
+  <option value="Top">
+  <option value="Full Cage">
+</datalist>
+</body>
+</html>
